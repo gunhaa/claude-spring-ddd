@@ -1,6 +1,6 @@
 ---
 name: plan-task
-description: 이 프로젝트의 계획을 plan.md + task.md 한 쌍으로 만들고, 갱신하고, 끝나면 plan/archive로 옮긴다. 새 기능·작업 단위를 계획할 때, 작업 진행 상태를 체크할 때, 계획을 마무리·보관할 때 사용. 예를 들어 "OO 기능 계획 세워줘", "task 업데이트해줘", "이 계획 아카이브해줘", "/plan-task new 상품 조회 API", "/plan-task new 주문 취소 500 수정 #12".
+description: '이 프로젝트의 계획을 plan.md + task.md 한 쌍으로 만들고, 갱신하고, 끝나면 plan/archive로 옮긴다. 새 기능·작업 단위를 계획할 때, 작업 진행 상태를 체크할 때, 계획을 마무리·보관할 때 사용. 예를 들어 "OO 기능 계획 세워줘", "task 업데이트해줘", "이 계획 아카이브해줘", "/plan-task new 상품 조회 API", "/plan-task new 주문 취소 500 수정 #12".'
 ---
 
 # plan-task
