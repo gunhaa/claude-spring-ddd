@@ -1,0 +1,18 @@
+// markdownlint-cli2 설정. CI(.github/workflows/markdown.yml)와 로컬(npx markdownlint-cli2)이 함께 읽는다.
+// 규칙: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+{
+  "config": {
+    "default": true,
+    // 한국어 문장은 한 줄에 길게 쓴다.
+    "MD013": false,
+    // 표는 정렬 없이 |---| 압축형으로 쓴다.
+    "MD060": false,
+    // 표 셀 안의 줄바꿈은 <br>로만 쓸 수 있다.
+    "MD033": { "allowed_elements": ["br"] },
+    // 에이전트 프롬프트(.claude/agents)와 PR 템플릿은 H1으로 시작하지 않는다.
+    "MD041": false
+  },
+  // 저장소의 모든 .md를 검사한다. 커밋하지 않는 경로(build/, .gradle/ 등)만 .gitignore로 빠진다.
+  "globs": ["**/*.md"],
+  "gitignore": true
+}

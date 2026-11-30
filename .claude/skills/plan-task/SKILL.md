@@ -46,10 +46,10 @@ plan/
 ### archive: 완료된 계획 보관
 
 1. `task.md`에 `[ ]` 또는 `[~]`가 남아 있으면 **옮기기 전에** 사용자에게 보여주고, 다른 계획으로 넘길지 `[-]` 취소로 닫을지 묻는다.
-2. **최종 검증**: `./gradlew check`를 직접 실행한다(테스트·ArchUnit·Spotless·Checkstyle, 기준은 `AGENTS.md` 1절 ⑤). 판정 단계이므로 `spotlessApply`는 붙이지 않는다.
-   - 하나라도 실패하면 **archive를 멈추고** 실패 내용을 사용자에게 보여준다. 고칠 일은 `task.md`에 `[ ]`로 추가한다. 서식만 틀렸으면 `spotlessApply`로 고치고 바뀐 파일을 알린 뒤 `check`를 다시 실행한다.
+2. **최종 검증**: `./gradlew check`와 `npx markdownlint-cli2`를 직접 실행한다(테스트·ArchUnit·Spotless·Checkstyle·markdownlint, 기준은 `AGENTS.md` 1절 ⑤). 판정 단계이므로 `spotlessApply`·`--fix`는 붙이지 않는다.
+   - 하나라도 실패하면 **archive를 멈추고** 실패 내용을 사용자에게 보여준다. 고칠 일은 `task.md`에 `[ ]`로 추가한다. 서식만 틀렸으면 `spotlessApply`(Java)·`npx markdownlint-cli2 --fix`(`.md`)로 고치고 바뀐 파일을 알린 뒤 다시 검사한다.
    - `build/test-results/test/TEST-*ArchitectureTest.xml`에서 ArchUnit 규칙이 실제로 실행됐는지(`tests` > 0, `failures`·`errors` = 0) 확인한다.
-   - 통과하면 `task.md` 맨 아래에 `> 최종 검증: <날짜> ./gradlew check 통과, 테스트 <n>/<n>`을 남긴다.
+   - 통과하면 `task.md` 맨 아래에 `> 최종 검증: <날짜> ./gradlew check·markdownlint 통과, 테스트 <n>/<n>`을 남긴다.
 3. `plan.md`의 상태를 `완료`로 바꾸고 완료일을 적는다. 회고 칸(잘된 점, 아쉬운 점, 다음 계획으로 넘길 것)을 채운다.
 4. 루트의 `ARCHITECTURE.md`가 이 계획으로 바뀐 구조를 모두 반영하는지 코드와 대조해 확인한다. 빠진 게 있으면 현재 상태로 고친다.
 5. 폴더를 통째로 `plan/archive/`로 옮긴다: `mv plan/NNN-<slug> plan/archive/`. 번호는 바꾸지 않는다.

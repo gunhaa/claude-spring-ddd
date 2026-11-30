@@ -104,7 +104,8 @@ RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 
 | `src/test/resources/config/application.yml`, `application-test.yml`, `test.env` | 테스트: 테스트 클래스패스에서 기본 프로필을 `test`로 바꾸고, 변수는 `test.env`에서만 읽음(개인 `.env`·작업 디렉터리와 무관). DB 접속은 Testcontainers가 채움 |
 | `application-prod.yml` | 운영(`SPRING_PROFILES_ACTIVE=prod`): 파일을 읽지 않고 `.env.example`의 변수를 모두 배포 환경변수로 받음(빠지면 시작 실패) |
 | `db/migration/` | Flyway 마이그레이션(`V{n}__{설명}.sql`). 앱이 시작할 때 모든 환경에 적용한다. 아직 마이그레이션 없음 |
-| `.github/workflows/ci.yml` | push(main)·PR마다 `./gradlew check` (테스트·ArchUnit·Spotless·Checkstyle, Testcontainers는 러너의 Docker 사용). 실패하면 `build/reports/`를 아티팩트로 올림 |
+| `.github/workflows/ci.yml` | push(main)·PR마다 `./gradlew check` (테스트·ArchUnit·Spotless·Checkstyle, Testcontainers는 러너의 Docker 사용). `.md`·`.markdownlint-cli2.jsonc`만 바뀌면 건너뜀. 실패하면 `build/reports/`를 아티팩트로 올림 |
+| `.github/workflows/markdown.yml`, `.markdownlint-cli2.jsonc` | `.md`가 바뀐 push(main)·PR마다 markdownlint-cli2로 커밋되는 모든 `.md`를 검사. 규칙은 기본값에서 MD013(줄 길이)·MD060(표 정렬)·MD041(첫 줄 H1)을 끄고 `<br>`만 HTML로 허용. 목록은 CONVENTIONS.md 1절 |
 | `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` | PR 양식(개요·계획 링크·주요 변경·검증·리뷰 포인트), 이슈 양식 `bug.yml`(traceId 필수)·`task.yml`. 빈 이슈 금지. `pr-draft`·`issue-report` 스킬이 같은 양식을 채운다 |
 | `.claude/settings.json` | Claude Code 공용 권한: `./gradlew`, `docker info`·`docker compose`, `git status`·`diff`·`log`, `gh` 조회(`pr view`·`pr list`·`pr checks`·`issue view`·`issue list`) 허용. push·PR·이슈 생성은 허용하지 않음(매번 확인). 개인 설정은 `.claude/settings.local.json`(커밋 금지) |
 | `compose.yaml` | 로컬 MySQL 8.4, utf8mb4, 시간대 `APP_TIME_ZONE`(`.env`, 없으면 Asia/Seoul), 볼륨 `mysql-data`. 접속 값은 `.env`에서 읽음(없으면 `app`/3306) |

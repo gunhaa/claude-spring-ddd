@@ -11,9 +11,10 @@
 | `config/checkstyle/import-control.xml` | DDD 계층 의존 규칙 (Checkstyle `ImportControl`, `src/main`만) **[자동]** | 위와 같음 |
 | `lombok.config` | 금지된 Lombok 어노테이션을 컴파일 오류로 만든다 **[자동]** | `./gradlew compileJava` |
 | ArchUnit (`src/test/java/.../ArchitectureTest.java`) | DDD 계층·컨텍스트 의존과 클래스 위치를 바이트코드로 검사 **[자동]** | `./gradlew test --tests '*ArchitectureTest'` |
+| markdownlint (`.markdownlint-cli2.jsonc`) | 커밋되는 모든 `.md`의 서식: 제목·목록·표·코드 블록 앞뒤 빈 줄, 코드 블록 언어 표기 등. 줄 길이(MD013)·표 정렬(MD060)·첫 줄 H1(MD041)은 검사하지 않는다 **[자동]** | `npx markdownlint-cli2 --fix` |
 | `.editorconfig` | 에디터 기본 설정 (UTF-8, LF, 공백 4칸, yml 2칸) | - |
 
-- 커밋 전에 `./gradlew spotlessApply check`를 실행한다. `check`에 테스트·Spotless·Checkstyle이 모두 포함된다.
+- 커밋 전에 `./gradlew spotlessApply check`를 실행한다. `check`에 테스트·Spotless·Checkstyle이 모두 포함된다. markdownlint는 Gradle 밖의 도구라 `.md`를 바꿨다면 `npx markdownlint-cli2`를 따로 실행한다.
 - 규칙을 꺼야 하면 그 자리에만 `@SuppressWarnings("checkstyle:<규칙명>")`을 쓰고 이유를 주석으로 남긴다.
 
 ### Checkstyle이 막는 것

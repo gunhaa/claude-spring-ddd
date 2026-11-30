@@ -1,0 +1,32 @@
+# .md 파일을 markdownlint로 검사한다. 로컬의 npx markdownlint-cli2와 같다.
+# 검사할 파일과 규칙은 .markdownlint-cli2.jsonc에 있다. Gradle 검사(ci.yml)는 .md만 바뀌면 돌지 않는다.
+name: Markdown
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.md'
+      - .markdownlint-cli2.jsonc
+      - .github/workflows/markdown.yml
+  pull_request:
+    paths:
+      - '**.md'
+      - .markdownlint-cli2.jsonc
+      - .github/workflows/markdown.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: markdown-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  markdownlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DavidAnson/markdownlint-cli2-action@v25

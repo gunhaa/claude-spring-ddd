@@ -53,7 +53,7 @@ description: 이 프로젝트의 코딩 작업을 TDD로 구현한다. 리드(�
 4. 패키지·엔티티·API·외부 연동·설정 중 바뀐 게 있으면 루트의 `ARCHITECTURE.md`에서 해당 절을 현재 상태로 고친다(규칙: `AGENTS.md` 2절). 바뀐 게 없으면 건너뛴다.
 5. **커밋·push**: 이번 사이클의 변경(코드·테스트·`task.md`·`plan.md`·`ARCHITECTURE.md`)을 한 커밋으로 남긴다. 제목은 Conventional Commits(CONVENTIONS.md 8절)로 작업 내용을 쓴다(예: `feat: 주문 취소 도메인 규칙 추가`). 브랜치가 `main`이면 커밋하지 말고 멈춰 사용자에게 알린다(계획 브랜치는 `plan-task new`가 만든다). 브랜치에 upstream이 있으면 `git push`해서 Draft PR과 CI에 반영한다.
 6. 사용자에게 사이클 결과를 짧게 보고한다: 작업, 추가한 테스트, 변경 파일, 전체 테스트 결과, ARCHITECTURE.md 갱신 여부, 커밋·push 여부, 남은 지적.
-7. 이번 사이클로 `task.md`의 `[ ]`·`[~]`가 모두 없어졌으면 **최종 검증**(`AGENTS.md` 1절 ⑤)을 한다: `./gradlew check`를 실행하고(`spotlessApply`는 붙이지 않는다), `ArchitectureTest` 결과 XML로 ArchUnit이 실제로 돌았는지 확인한 뒤 `task.md` 맨 아래에 결과를 남긴다. 통과하면 `/plan-task archive NNN`을 제안하고, 실패하면 고칠 일을 `[ ]`로 추가해 보고한다.
+7. 이번 사이클로 `task.md`의 `[ ]`·`[~]`가 모두 없어졌으면 **최종 검증**(`AGENTS.md` 1절 ⑤)을 한다: `./gradlew check`와 `npx markdownlint-cli2`를 실행하고(`spotlessApply`·`--fix`는 붙이지 않는다), `ArchitectureTest` 결과 XML로 ArchUnit이 실제로 돌았는지 확인한 뒤 `task.md` 맨 아래에 결과를 남긴다. 통과하면 `/plan-task archive NNN`을 제안하고, 실패하면 고칠 일을 `[ ]`로 추가해 보고한다.
 8. 사용자가 "계속"을 요청했으면 다음 `[ ]` 항목으로 0단계부터 반복한다. 요청이 없으면 한 사이클만 하고 멈춘다.
 
 ## 운영 규칙

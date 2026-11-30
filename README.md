@@ -16,7 +16,7 @@
 
 Java 25 · Spring Boot 4.2.0 · Gradle Kotlin DSL · Spring Data JPA · Flyway · MySQL 8.4 (Docker Compose) · Actuator · Lombok
 
-린트: Spotless(palantir-java-format) · Checkstyle · `lombok.config`. 커밋 전에 `./gradlew spotlessApply check`. CI(GitHub Actions)가 push·PR마다 `./gradlew check`를 돌린다. 계획을 만들면 `pr-draft` 스킬이 Draft PR을 열고, 문제는 `issue-report` 스킬로 이슈 양식에 맞춰 남긴다.
+린트: Spotless(palantir-java-format) · Checkstyle · `lombok.config` · markdownlint(`.md`). 커밋 전에 `./gradlew spotlessApply check`, `.md`를 바꿨다면 `npx markdownlint-cli2 --fix`(Node 필요). CI(GitHub Actions)가 push·PR마다 `./gradlew check`를, `.md`가 바뀌면 markdownlint를 돌린다. 계획을 만들면 `pr-draft` 스킬이 Draft PR을 열고, 문제는 `issue-report` 스킬로 이슈 양식에 맞춰 남긴다.
 
 ## 시작하기
 

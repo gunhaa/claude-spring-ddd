@@ -17,12 +17,12 @@
       ↓
 ④ 구조 반영  ARCHITECTURE.md 갱신 (아래 2절 규칙)
       ↓
-⑤ 최종 검증  계획의 task가 모두 끝나면 ./gradlew check 전체 통과 확인 (아래 표)
+⑤ 최종 검증  계획의 task가 모두 끝나면 ./gradlew check·markdownlint 전체 통과 확인 (아래 표)
       ↓
 ⑥ 마무리    plan-task archive로 plan/archive/ 이동 → pr-draft로 PR Ready (머지는 사용자)
 ```
 
-**최종 검증 (⑤)**: 계획의 마지막 task를 끝낸 뒤, archive하기 전에 리드가 직접 `./gradlew check`를 실행한다. 판정 단계이므로 파일을 고치는 `spotlessApply`는 붙이지 않는다. 실패하면 archive하지 않고 고친 뒤 다시 `check`한다.
+**최종 검증 (⑤)**: 계획의 마지막 task를 끝낸 뒤, archive하기 전에 리드가 직접 `./gradlew check`와 `npx markdownlint-cli2`를 실행한다. 판정 단계이므로 파일을 고치는 `spotlessApply`·`--fix`는 붙이지 않는다. 실패하면 archive하지 않고 고친 뒤 다시 검사한다.
 
 | 검사 | 도구 | 실패하면 |
 |---|---|---|
@@ -30,10 +30,11 @@
 | 계층·컨텍스트 의존, 클래스 위치 | ArchUnit (`ArchitectureTest`, `test`에 포함) | 규칙을 끄지 말고 코드를 옮긴다 |
 | 서식 | Spotless (`spotlessCheck`, 검사만 함) | `./gradlew spotlessApply`로 고치고 바뀐 파일을 확인한 뒤 다시 `check` |
 | 이름·금지 API·import 규칙 | Checkstyle (`checkstyleMain`·`checkstyleTest`) | 위반 위치를 고친다 |
+| 문서(`.md`) 서식 | markdownlint (`npx markdownlint-cli2`, `check`와 별도) | `npx markdownlint-cli2 --fix`로 고치고 남은 위반은 직접 고친다 |
 
 - `ArchitectureTest`가 실제로 돌았는지 `build/test-results/test/TEST-*ArchitectureTest.xml`에서 `tests`가 0보다 크고 `failures`·`errors`가 0인지 확인한다.
-- 결과(전체 테스트 수, 실패 0, 린트 통과)를 `task.md` 맨 아래에 `> 최종 검증: <날짜> ./gradlew check 통과, 테스트 <n>/<n>`으로 남긴다.
-- 같은 검사를 CI(`.github/workflows/ci.yml`)가 push·PR마다 다시 돌린다.
+- 결과(전체 테스트 수, 실패 0, 린트 통과)를 `task.md` 맨 아래에 `> 최종 검증: <날짜> ./gradlew check·markdownlint 통과, 테스트 <n>/<n>`으로 남긴다.
+- 같은 검사를 CI가 push·PR마다 다시 돌린다. `.github/workflows/ci.yml`은 `./gradlew check`를(`.md`만 바뀌면 건너뜀), `markdown.yml`은 `.md`가 바뀌었을 때 markdownlint를 돌린다.
 
 **GitHub 연동**: 계획 하나 = 브랜치 `NNN-slug` 하나 = PR 하나. push, PR 생성·변경, 이슈 등록은 외부에 공개되므로 스킬이 초안을 보여주고 확인을 받은 뒤 실행한다. remote가 없으면 로컬 브랜치·커밋까지만 한다. 머지는 사람이 한다.
 
@@ -73,13 +74,15 @@
 ├── src/test/resources/       # 테스트 전용 설정: config/application.yml(기본 프로필 test), application-test.yml, test.env(테스트 변수)
 │   └── db/migration/         # 테스트 전용 Entity의 테이블 (R__, 테스트에서만 적용)
 ├── .github/
-│   ├── workflows/ci.yml          # push·PR마다 ./gradlew check
+│   ├── workflows/ci.yml          # push·PR마다 ./gradlew check (.md만 바뀌면 건너뜀)
+│   ├── workflows/markdown.yml    # .md가 바뀐 push·PR마다 markdownlint
 │   ├── pull_request_template.md  # PR 양식 (pr-draft 스킬도 같은 양식)
 │   └── ISSUE_TEMPLATE/           # bug.yml, task.yml 이슈 양식 (issue-report 스킬도 같은 양식)
 ├── compose.yaml              # 로컬 개발용 MySQL 8.4 (bootRun용, 테스트는 Testcontainers)
 ├── build.gradle.kts          # 의존성, Spotless·Checkstyle 설정
 ├── config/checkstyle/        # checkstyle.xml(린트 규칙), import-control.xml(계층 의존 규칙)
 ├── lombok.config             # 금지 어노테이션 검사
+├── .markdownlint-cli2.jsonc  # markdownlint 규칙·검사 대상(커밋되는 모든 .md)
 ├── .editorconfig
 └── .claude/
     ├── settings.json                # 공용 권한(gradlew·docker·git 조회). 개인 설정은 settings.local.json
@@ -104,6 +107,7 @@
 | 특정 테스트 | `./gradlew test --tests 'com.example.app.<클래스>'` |
 | 서식 자동 정리 | `./gradlew spotlessApply` |
 | 테스트 + 린트 (커밋 전) | `./gradlew spotlessApply check` |
+| 문서 린트 (`.md`를 바꿨을 때, Node 필요) | `npx markdownlint-cli2 --fix` (검사만 하려면 `--fix` 없이) |
 
 ## 5. 기술 규칙
 
@@ -112,7 +116,7 @@
 - 스키마는 Flyway 마이그레이션만으로 바꾼다. 모든 환경이 `ddl-auto: validate`이므로 Entity를 추가·변경하면 같은 변경에서 `db/migration`에 마이그레이션을 추가해야 테스트가 통과한다. 규칙은 CONVENTIONS.md 12절.
 - DB 테스트는 Testcontainers MySQL을 쓴다. DB가 필요한 테스트에는 `@Import(TestcontainersConfig.class)`를, JPA 슬라이스에는 추가로 `@AutoConfigureTestDatabase(replace = NONE)`를 붙인다. 로컬 개발 DB(compose)는 테스트에 쓰지 않는다.
 - 문서·주석·`@DisplayName`은 한국어, 코드 식별자는 영어.
-- 이름·API·에러 응답·Lombok·로깅·테스트·커밋 규칙은 [CONVENTIONS.md](./CONVENTIONS.md)를 따른다. 작업을 끝내기 전에 `./gradlew spotlessApply check`가 통과해야 한다.
+- 이름·API·에러 응답·Lombok·로깅·테스트·커밋 규칙은 [CONVENTIONS.md](./CONVENTIONS.md)를 따른다. 작업을 끝내기 전에 `./gradlew spotlessApply check`가, `.md`를 바꿨다면 `npx markdownlint-cli2`도 통과해야 한다.
 
 ## 6. DDD 규칙
 
