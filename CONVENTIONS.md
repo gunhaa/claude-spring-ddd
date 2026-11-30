@@ -115,6 +115,7 @@ DTO는 Lombok 대신 `record`를 쓴다.
 
 ## 10. Entity와 시간
 - Aggregate Root와 Entity는 `common.audit`의 상위 클래스를 상속해 생성·수정 시각을 자동으로 기록한다.
+
   | 상위 클래스 | 컬럼 | 쓰는 곳 |
   |---|---|---|
   | `BaseTimeEntity` | `created_at`, `updated_at` | 값이 바뀌는 Entity (기본) |
