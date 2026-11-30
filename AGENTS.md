@@ -3,9 +3,10 @@
 이 프로젝트(`com.example.app`)에서 일하는 에이전트를 위한 **지도**다. 자세한 내용은 링크된 문서에 있고, 이 파일은 어디를 봐야 하는지만 알려준다.
 
 ## 1. 작업 흐름
+
 모든 작업은 아래 순서를 따른다.
 
-```
+```text
 (이슈)      issue-report 스킬     문제·제안을 GitHub 이슈로 (선택)
       ↓
 ① 계획      plan-task 스킬        plan/NNN-slug/{plan.md, task.md} 생성 → pr-draft로 브랜치 NNN-slug + Draft PR
@@ -46,12 +47,14 @@
 | 계획 완료 | `./gradlew check` 통과 확인 후 `/plan-task archive NNN` (PR을 Ready로 바꾼다) |
 
 ## 2. ARCHITECTURE.md 갱신 규칙
+
 - **언제:** TDD 사이클이 끝났을 때 패키지·엔티티·API·외부 연동·설정 중 하나라도 바뀌었으면 갱신한다. 계획을 archive하기 전에는 바뀐 게 없는지 반드시 한 번 더 확인한다.
 - **무엇을:** 현재 상태만 적는다. 새 Bounded Context는 Context Map에, Aggregate·Value Object는 도메인 모델에 추가한다. 계획·할 일은 `plan/`에, 결정의 이유는 `plan.md` 결정 기록에 둔다.
 - **어떻게:** 바뀐 절만 현재 상태로 고쳐 쓴다. 변경 이력·날짜·"이전에는 ~였다" 같은 과거 내용은 적지 않는다. 이력은 git이 관리한다.
 
 ## 3. 저장소 지도
-```
+
+```text
 ./                            # 저장소 루트
 ├── README.md                 # 템플릿 목적, 시작하기 (init.sh)
 ├── AGENTS.md / CLAUDE.md     # 에이전트 지침 (CLAUDE.md → AGENTS.md)
@@ -89,6 +92,7 @@
 ```
 
 ## 4. 명령어
+
 | 목적 | 명령 |
 |---|---|
 | MySQL 실행 / 종료 | `docker compose up -d` / `docker compose down` |
@@ -102,6 +106,7 @@
 | 테스트 + 린트 (커밋 전) | `./gradlew spotlessApply check` |
 
 ## 5. 기술 규칙
+
 - Java 25, Spring Boot 4.2.0, Gradle Kotlin DSL, MySQL 8.4, Lombok.
 - Boot 4는 starter·테스트 어노테이션 패키지가 3.x와 다르다. import 경로는 추측하지 말고 클래스패스에서 확인한다.
 - 스키마는 Flyway 마이그레이션만으로 바꾼다. 모든 환경이 `ddl-auto: validate`이므로 Entity를 추가·변경하면 같은 변경에서 `db/migration`에 마이그레이션을 추가해야 테스트가 통과한다. 규칙은 CONVENTIONS.md 12절.
@@ -110,14 +115,16 @@
 - 이름·API·에러 응답·Lombok·로깅·테스트·커밋 규칙은 [CONVENTIONS.md](./CONVENTIONS.md)를 따른다. 작업을 끝내기 전에 `./gradlew spotlessApply check`가 통과해야 한다.
 
 ## 6. DDD 규칙
+
 구조(패키지·의존 방향·계층별 테스트)는 [ARCHITECTURE.md 3절](./ARCHITECTURE.md#3-ddd-구조)에 있다. 코드를 쓸 때는 아래를 지킨다.
 
-**모델링**
+### 모델링
+
 - 새 기능은 먼저 어느 Bounded Context에 속하는지 정한다. 기존 컨텍스트에 맞지 않으면 새 컨텍스트를 만들기 전에 `plan.md`에 이유를 적고 사용자와 합의한다.
 - 용어는 Ubiquitous Language로 통일한다. 같은 개념은 코드·문서·`@DisplayName`에서 같은 이름을 쓴다.
 - 식별자가 의미 있으면 Entity, 값으로만 비교하면 Value Object(`record` 또는 `@Embeddable`, 불변)로 만든다.
 
-**Aggregate와 상태 변경**
+### Aggregate와 상태 변경
 
 이 템플릿은 **단일 DB 모놀리스**를 전제로 한다. 상태는 도메인 메서드가 바꾸고, 트랜잭션은 Application Service가 정한다. 예시 코드는 [CONVENTIONS.md 13절](./CONVENTIONS.md#13-상태-변경과-트랜잭션).
 
@@ -134,7 +141,8 @@
 - Domain Event는 기본으로 쓰지 않는다. 부가 작업(알림, 외부 연동)이 실패해도 본 작업은 성공해야 하거나 비동기가 필요할 때만 쓰고, 도입할 때는 `plan.md` 결정 기록에 이유를 남긴다.
 - Repository는 Aggregate Root 단위로만 만든다.
 
-**계층**
+### 계층
+
 - 아래 규칙은 Checkstyle(`config/checkstyle/import-control.xml`, import 문)과 ArchUnit(`ArchitectureTest`, 실제 의존성)이 빌드에서 막는다. 규칙을 바꾸면 두 파일을 함께 고친다.
 - `domain`에 Spring 빈, 웹, 외부 API 코드를 넣지 않는다. JPA 매핑 어노테이션만 허용한다.
 - `@Transactional`은 `application` 계층에만 붙인다.

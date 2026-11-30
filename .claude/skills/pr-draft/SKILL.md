@@ -18,11 +18,13 @@ description: plan-task 계획 하나에 대응하는 GitHub Draft PR을 연다(o
 **외부에 공개되는 동작(push, PR 생성·변경)은 실행 전에 제목·본문 초안을 사용자에게 보여주고 확인을 받는다.** 한 번 확인하면 그 PR의 open 또는 ready 한 번 전체(push 포함)에 적용된다.
 
 ## 0. 공통 확인
+
 1. `gh auth status`로 로그인을 확인한다.
 2. `git remote get-url origin`이 없으면 GitHub에 올릴 곳이 없다. 로컬 작업(브랜치·커밋)까지만 하고 멈춘 뒤 이렇게 안내한다: "remote가 없어 push·PR을 건너뜀. `gh repo create`나 `git remote add origin <url>` 후 `/pr-draft open plan/NNN-slug`로 다시 실행".
 3. 저장소 URL은 `gh repo view --json url -q .url`로 얻는다. 본문의 파일 링크에 쓴다.
 
 ## open: Draft PR 열기
+
 `plan-task new`가 `plan/NNN-slug/{plan.md, task.md}`를 만든 뒤 부른다.
 
 1. **브랜치**
@@ -43,9 +45,11 @@ description: plan-task 계획 하나에 대응하는 GitHub Draft PR을 연다(o
 7. 사용자에게 PR URL을 알린다.
 
 ## 진행 중 (tdd-agent-teams가 처리)
+
 task 한 사이클이 끝날 때마다 리드가 커밋하고, 브랜치에 upstream이 있으면 push한다(tdd-agent-teams 4절). PR 본문은 고치지 않는다. 진행 상태는 `task.md`와 커밋 목록, CI 결과가 보여준다.
 
 ## ready: 리뷰 요청으로 전환
+
 `plan-task archive`가 최종 검증을 통과하고 폴더를 `plan/archive/`로 옮긴 뒤 부른다.
 
 1. 지금 브랜치가 `NNN-slug`인지, 이 브랜치의 PR이 있는지 `gh pr view --json number,url,isDraft,body`로 확인한다. 없으면 open부터 하라고 안내하고 멈춘다.

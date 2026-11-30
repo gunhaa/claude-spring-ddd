@@ -4,6 +4,7 @@
 이 문서는 지금 코드가 어떻게 되어 있는지만 적는다. 갱신 규칙은 [AGENTS.md 2절](./AGENTS.md#2-architecturemd-갱신-규칙)을 따른다.
 
 ## 1. 개요
+
 | 항목 | 값 |
 |---|---|
 | 형태 | Spring Boot 단일 애플리케이션 (REST API, 모듈러 모놀리스) |
@@ -14,16 +15,18 @@
 | 상태 | 공통 기반(에러 응답·추적 ID·ECS 로깅·JPA Auditing·린트)만 있음, Bounded Context 없음 |
 
 ## 2. 런타임 구성
-```
+
+```text
 [Client] → HTTP :8080 → [app (Spring Boot)] → JDBC :3306 → [MySQL app-mysql]
 ```
 
 ## 3. DDD 구조
 
 ### 3.1 패키지 규칙
+
 최상위는 **Bounded Context**로 나누고, 각 컨텍스트 안을 4개 계층으로 나눈다.
 
-```
+```text
 com.example.app
 ├── AppApplication
 ├── <context>/                    # Bounded Context 하나 (예: product)
@@ -40,9 +43,11 @@ com.example.app
 ```
 
 ### 3.2 의존 방향
-```
+
+```text
 presentation ──→ application ──→ domain ←── infrastructure
 ```
+
 - `domain`은 다른 계층에 의존하지 않는다. Spring에는 JPA 매핑 어노테이션만 허용한다.
 - `infrastructure`는 `domain`의 Repository 인터페이스를 구현한다(의존성 역전).
 - 다른 Bounded Context는 상대의 `application` 계층을 통해서만 호출하고, 상대의 `domain`·`infrastructure`·`presentation`을 직접 쓰지 않는다. 참조는 ID로 한다.
@@ -52,6 +57,7 @@ presentation ──→ application ──→ domain ←── infrastructure
 - 상태는 Aggregate Root의 도메인 메서드가 바꾸고, 트랜잭션 경계는 `application`의 `@Transactional`이 정한다. 단일 DB이므로 여러 Aggregate·컨텍스트에 걸친 변경도 한 트랜잭션으로 묶는다(Domain Event는 기본 구성이 아니다).
 
 ### 3.3 계층별 테스트
+
 | 계층 | 테스트 종류 | Spring 컨텍스트 |
 |---|---|---|
 | `domain` | 순수 단위 테스트 | 없음 |
@@ -60,18 +66,22 @@ presentation ──→ application ──→ domain ←── infrastructure
 | `presentation` | Web MVC 슬라이스 (application 서비스는 mock) | 일부 |
 
 ## 4. Context Map
+
 | Bounded Context | 패키지 | 책임 | 의존하는 컨텍스트 |
 |---|---|---|---|
 | (아직 없음) | | | |
 
 ## 5. 도메인 모델
+
 아직 없음.
 <!-- 컨텍스트별로: Aggregate Root / 내부 Entity / Value Object / 주요 불변식 -->
 
 ## 6. API
+
 아직 없음.
 
 ### 6.1 에러 응답 (모든 API 공통)
+
 RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 예외 사용법은 [CONVENTIONS.md 4절](./CONVENTIONS.md#4-예외와-에러-응답).
 
 | 상황 | 상태 코드 | `code` |
@@ -85,6 +95,7 @@ RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 
 <!-- 메서드 · 경로 · 담당 컨텍스트 · 설명 -->
 
 ## 7. 설정
+
 | 파일 | 내용 |
 |---|---|
 | `.env.example` | 환경 변수 목록과 기본값. DB 접속(`DB_*`), 애플리케이션 시간대(`APP_TIME_ZONE`), 기준 부하 테스트(DB가 병목인 로컬 클러스터)로 SLO에 맞춘 튜닝 값(`TOMCAT_*`, `DB_POOL_*`, `DB_*_TIMEOUT`, `JPA_DEFAULT_BATCH_FETCH_SIZE`). yml에는 숫자 대신 이 변수를 쓴다 |
@@ -104,6 +115,7 @@ RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 
 | `common.config` | `Clock` 빈(`app.time-zone` = `APP_TIME_ZONE` 시간대), JPA Auditing(`DateTimeProvider`가 `Clock`을 씀) |
 
 ## 8. 테스트 구성
+
 | 종류 | 위치 | 비고 |
 |---|---|---|
 | 컨텍스트 로드, ECS 로그 형식, test 프로필 분리 | `AppApplicationTests` | Testcontainers |

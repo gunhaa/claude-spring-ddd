@@ -4,6 +4,7 @@
 <!-- 이 PR이 머지되면 무엇이 가능해지는지 1~3줄 -->
 
 ## 계획
+
 - plan: <!-- plan/NNN-slug/plan.md 링크 -->
 - task: <!-- plan/NNN-slug/task.md 링크. 진행 상태는 task.md가 기준이고 여기에 복사하지 않는다 -->
 - 관련 이슈: <!-- Closes #N, 없으면 "없음" -->
@@ -13,6 +14,7 @@
 -
 
 ## 검증
+
 - [ ] `./gradlew check` 통과 (테스트·ArchUnit·Spotless·Checkstyle)
 - [ ] Entity를 바꿨다면 `db/migration`에 Flyway 마이그레이션 추가
 - [ ] 패키지·엔티티·API·외부 연동·설정이 바뀌었다면 `ARCHITECTURE.md` 반영
