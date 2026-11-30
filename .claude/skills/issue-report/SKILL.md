@@ -1,6 +1,6 @@
 ---
 name: issue-report
-description: 문제(버그, 테스트 실패, 운영 에러)나 작업 제안을 .github/ISSUE_TEMPLATE 양식에 맞춰 GitHub 이슈로 작성한다. traceId·에러 응답·실패 출력을 모아 채우고, 중복을 확인한 뒤 확인을 받아 등록한다. 예: "이거 이슈로 남겨줘", "/issue-report bug 주문 취소 시 500", "/issue-report task 상품 검색".
+description: 문제(버그, 테스트 실패, 운영 에러)나 작업 제안을 .github/ISSUE_TEMPLATE 양식에 맞춰 GitHub 이슈로 작성한다. traceId·에러 응답·실패 출력을 모아 채우고, 중복을 확인한 뒤 확인을 받아 등록한다. 예를 들어 "이거 이슈로 남겨줘", "/issue-report bug 주문 취소 시 500", "/issue-report task 상품 검색".
 ---
 
 # issue-report

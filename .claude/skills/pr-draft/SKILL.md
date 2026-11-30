@@ -1,6 +1,6 @@
 ---
 name: pr-draft
-description: plan-task 계획 하나에 대응하는 GitHub Draft PR을 연다(open)·Ready로 바꾼다(ready). plan을 새로 만든 직후(plan-task new 마지막 단계)와 계획을 archive한 직후(plan-task archive 마지막 단계)에 쓴다. 예: "이 계획 PR 올려줘", "/pr-draft open plan/002-order-cancel", "/pr-draft ready 002".
+description: plan-task 계획 하나에 대응하는 GitHub Draft PR을 연다(open)·Ready로 바꾼다(ready). plan을 새로 만든 직후(plan-task new 마지막 단계)와 계획을 archive한 직후(plan-task archive 마지막 단계)에 쓴다. 예를 들어 "이 계획 PR 올려줘", "/pr-draft open plan/002-order-cancel", "/pr-draft ready 002".
 ---
 
 # pr-draft

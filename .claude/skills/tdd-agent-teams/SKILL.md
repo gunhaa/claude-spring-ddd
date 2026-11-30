@@ -1,6 +1,6 @@
 ---
 name: tdd-agent-teams
-description: 이 프로젝트의 코딩 작업을 TDD로 구현한다. 리드(이 세션)가 plan-task의 task.md 항목 하나를 골라 Red(tdd-red) → Green(tdd-green) → Refactor(tdd-refactor) 서브에이전트 팀을 차례로 스폰하고, 각 단계 결과를 직접 검증한 뒤 task.md를 갱신한다. 기능 구현·버그 수정 등 코드를 쓰는 모든 작업에 사용. 예: "001 계획의 다음 task 구현해줘", "/tdd-agent-teams plan/001-product-api".
+description: 이 프로젝트의 코딩 작업을 TDD로 구현한다. 리드(이 세션)가 plan-task의 task.md 항목 하나를 골라 Red(tdd-red) → Green(tdd-green) → Refactor(tdd-refactor) 서브에이전트 팀을 차례로 스폰하고, 각 단계 결과를 직접 검증한 뒤 task.md를 갱신한다. 기능 구현·버그 수정 등 코드를 쓰는 모든 작업에 사용. 예를 들어 "001 계획의 다음 task 구현해줘", "/tdd-agent-teams plan/001-product-api".
 ---
 
 # tdd-agent-teams
