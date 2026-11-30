@@ -85,7 +85,7 @@
 ├── .markdownlint-cli2.jsonc  # markdownlint 규칙·검사 대상(커밋되는 모든 .md)
 ├── .editorconfig
 └── .claude/
-    ├── settings.json                # 공용 권한(gradlew·docker·git 조회). 개인 설정은 settings.local.json
+    ├── settings.json                # 공용 권한(gradlew·docker·markdownlint·git 조회). 개인 설정은 settings.local.json
     ├── skills/plan-task/            # 계획 쌍 생성·갱신·보관, 템플릿
     ├── skills/tdd-agent-teams/      # 리드의 TDD 진행 절차
     ├── skills/pr-draft/             # 계획별 Draft PR 열기(open)·Ready 전환(ready)
