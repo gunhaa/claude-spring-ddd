@@ -7,7 +7,8 @@
 
 완료 기준: `BusinessException`이 없고, 컨텍스트 예외(테스트 전용 하위 클래스)와 `CommonException`이 `GlobalExceptionHandler`에서 `ErrorType`대로 응답하며, 5xx는 cause와 함께 로그에 남는다
 
-- [ ] `DomainException`(abstract, `(code)`·`(code, cause)`): 메시지는 `ErrorCode.message()`, cause 보존. `DomainExceptionTest`(테스트 전용 하위 클래스)
+- [x] `DomainException`(abstract, `(code)`·`(code, cause)`): 메시지는 `ErrorCode.message()`, cause 보존. `DomainExceptionTest`(테스트 전용 하위 클래스)
+  > 메모: 2026-12-06 `DomainExceptionTest` 3개(컴파일 실패로 Red 확인) → 통과. 테스트의 `TEST_FAILURE`는 `ErrorType` 확장 전이라 `INTERNAL`로 둠. 리드가 직접 이식
 - [ ] `CommonException` + `CommonErrorCode`에 `UNAUTHENTICATED`·`FORBIDDEN`: `CommonExceptionTest`, `CommonException`은 `DomainException`이 아니다
 - [ ] `ErrorType`에 `UNAVAILABLE`(503)·`EXTERNAL_FAILURE`(502), `GlobalExceptionHandler`가 두 예외를 처리. `BusinessException`·`BusinessExceptionTest` 삭제, `GlobalExceptionHandlerTest` 갱신
 - [ ] 문서: CONVENTIONS 7절(컨텍스트 예외 규칙)·13절 예시, AGENTS 6절, ARCHITECTURE 3.1·6.1·8절
