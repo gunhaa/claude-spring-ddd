@@ -13,7 +13,7 @@
       ↓
 ② 구현      tdd-agent-teams 스킬  task 하나씩 Red → Green → Refactor (서브에이전트 팀)
       ↓
-③ 기록      task.md [x] + 메모, 설계 결정은 plan.md 결정 기록에, task마다 커밋·push
+③ 기록      task.md [x] + 메모, 설계 결정은 plan.md 결정 기록에(기준을 넘는 주요 결정만 docs/adr에 ADR로), task마다 커밋·push
       ↓
 ④ 구조 반영  ARCHITECTURE.md 갱신 (아래 2절 규칙)
       ↓
@@ -43,6 +43,7 @@
 | 문제를 발견함, 작업을 제안함 | `/issue-report bug <요약>` · `/issue-report task <제목>` |
 | 새 기능·작업을 계획 | `/plan-task new <제목> [#이슈]` (Draft PR까지 연다) |
 | 진행 현황 확인 | `/plan-task status` |
+| 되돌리기 비싸고 "왜?"가 남을 주요 결정 (기준은 `docs/adr/README.md`) | `/plan-task adr <제목>` (사용자 동의 후) |
 | 코드 구현·버그 수정 | `/tdd-agent-teams plan/NNN-slug` |
 | 오타·설정값 하나 같은 사소한 수정 | 리드가 직접 처리 (팀 스폰 안 함) |
 | 계획 완료 | `./gradlew check` 통과 확인 후 `/plan-task archive NNN` (PR을 Ready로 바꾼다) |
@@ -50,7 +51,7 @@
 ## 2. ARCHITECTURE.md 갱신 규칙
 
 - **언제:** TDD 사이클이 끝났을 때 패키지·엔티티·API·외부 연동·설정 중 하나라도 바뀌었으면 갱신한다. 계획을 archive하기 전에는 바뀐 게 없는지 반드시 한 번 더 확인한다.
-- **무엇을:** 현재 상태만 적는다. 새 Bounded Context는 Context Map에, Aggregate·Value Object는 도메인 모델에 추가한다. 계획·할 일은 `plan/`에, 결정의 이유는 `plan.md` 결정 기록에 둔다.
+- **무엇을:** 현재 상태만 적는다. 새 Bounded Context는 Context Map에, Aggregate·Value Object는 도메인 모델에 추가한다. 계획·할 일은 `plan/`에, 결정의 이유는 `plan.md` 결정 기록에(주요 결정은 `docs/adr/`에) 둔다. 구조의 근거가 ADR이면 해당 절에 ID(`ADR-NNNN`)만 적는다.
 - **어떻게:** 바뀐 절만 현재 상태로 고쳐 쓴다. 변경 이력·날짜·"이전에는 ~였다" 같은 과거 내용은 적지 않는다. 이력은 git이 관리한다.
 
 ## 3. 저장소 지도
@@ -60,6 +61,7 @@
 ├── README.md                 # 템플릿 목적, 시작하기 (init.sh)
 ├── AGENTS.md / CLAUDE.md     # 에이전트 지침 (CLAUDE.md → AGENTS.md)
 ├── ARCHITECTURE.md           # 현재 구조: DDD 계층·의존 방향, Context Map, 도메인, API, 설정
+├── docs/adr/                 # 주요 결정(ADR). README.md에 쓰는 기준·상태·목록
 ├── CONVENTIONS.md            # 이름·API·에러 응답·Lombok·로깅·테스트·커밋·Bean 등록·Entity 시간·설정 값·DB 마이그레이션·상태 변경·외부 API 호출 규칙, 린트 도구
 ├── plan/
 │   ├── NNN-slug/plan.md      # 계획의 목표·설계·결정 기록
@@ -86,7 +88,7 @@
 ├── .editorconfig
 └── .claude/
     ├── settings.json                # 공용 권한(gradlew·docker·markdownlint·git 조회). 개인 설정은 settings.local.json
-    ├── skills/plan-task/            # 계획 쌍 생성·갱신·보관, 템플릿
+    ├── skills/plan-task/            # 계획 쌍 생성·갱신·보관, ADR 작성, 템플릿(plan·task·adr)
     ├── skills/tdd-agent-teams/      # 리드의 TDD 진행 절차
     ├── skills/pr-draft/             # 계획별 Draft PR 열기(open)·Ready 전환(ready)
     ├── skills/issue-report/         # 이슈 양식에 맞춰 이슈 작성·등록
@@ -124,7 +126,7 @@
 
 ### 모델링
 
-- 새 기능은 먼저 어느 Bounded Context에 속하는지 정한다. 기존 컨텍스트에 맞지 않으면 새 컨텍스트를 만들기 전에 `plan.md`에 이유를 적고 사용자와 합의한다.
+- 새 기능은 먼저 어느 Bounded Context에 속하는지 정한다. 기존 컨텍스트에 맞지 않으면 새 컨텍스트를 만들기 전에 `plan.md`에 이유를 적고 사용자와 합의한다. 이때 ADR 기준(`docs/adr/README.md`)에 해당하는지 함께 판단한다.
 - 용어는 Ubiquitous Language로 통일한다. 같은 개념은 코드·문서·`@DisplayName`에서 같은 이름을 쓴다.
 - 식별자가 의미 있으면 Entity, 값으로만 비교하면 Value Object(`record` 또는 `@Embeddable`, 불변)로 만든다.
 

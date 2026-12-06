@@ -59,8 +59,10 @@
 
 완료 기준: `docs/adr/README.md`만 읽어도 언제·어떻게 쓰는지 알 수 있고, 계획 흐름의 각 단계가 그 문서를 가리킨다
 
-- [ ] `docs/adr/README.md`(목록 비움), `.claude/skills/plan-task/templates/adr.md`
-- [ ] `plan-task` SKILL.md·`templates/plan.md`, `tdd-agent-teams`, `pr-draft`(ADR 줄만), AGENTS(작업 흐름·상황 표·2절·지도·6절)
+- [x] `docs/adr/README.md`(목록 비움), `.claude/skills/plan-task/templates/adr.md`
+  > 메모: 2026-12-06 출처 프로젝트의 README에서 목록을 "아직 없음"으로 비우고 계획 이름 예시를 `NNN-slug`로, 템플릿의 `다시 볼 때` 예시를 일반화. README.md 문서 표에 `docs/adr/` 추가
+- [x] `plan-task` SKILL.md·`templates/plan.md`, `tdd-agent-teams`, `pr-draft`(ADR 줄만), AGENTS(작업 흐름·상황 표·2절·지도·6절)
+  > 메모: 2026-12-06 `plan-task`·plan 템플릿·`tdd-agent-teams`는 ADR 차이뿐이라 파일째 옮김. `pr-draft`는 ADR 두 줄만(머지 규칙·archive 링크 줄은 범위 밖이라 제외). AGENTS의 ADR 줄 6개가 출처와 같음을 diff로 확인. 비공개 이름 0건, markdownlint 통과
 
 ## Phase 6. 최종 검증
 

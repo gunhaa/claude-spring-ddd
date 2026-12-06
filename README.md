@@ -65,4 +65,5 @@ Claude Code에서 다음 순서로 진행한다. 자세한 규칙은 [AGENTS.md]
 | [AGENTS.md](./AGENTS.md) | 에이전트 작업 흐름, 명령어, 기술·DDD 규칙 |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | 현재 구조: 계층, Context Map, 도메인 모델, API, 설정 |
 | [CONVENTIONS.md](./CONVENTIONS.md) | 이름, API, 에러 응답, Lombok, 로깅, 테스트, 커밋, DB 마이그레이션, 외부 API 호출 규칙 |
+| [docs/adr/](./docs/adr/README.md) | 되돌리기 비싸고 "왜?"가 남는 주요 결정(ADR). 쓰는 기준과 목록 |
 | `plan/` | 계획별 `plan.md`·`task.md`, 끝난 계획은 `plan/archive/` |
