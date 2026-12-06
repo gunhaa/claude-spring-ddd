@@ -22,7 +22,8 @@
 
 완료 기준: 앱의 `HttpClientSettings`에 `HTTP_CLIENT_*` 타임아웃이 들어가고, `infrastructure`가 `web.client`를 import해도 Checkstyle을 통과하며, CONVENTIONS만 보고 외부 API 클라이언트를 만들 수 있다
 
-- [ ] 의존성(`spring-boot-starter-restclient`, `-test`)과 `spring.http.clients` ← `HTTP_CLIENT_*`(`.env.example`, `test.env`): `AppApplicationTests`에 타임아웃 바인딩 테스트
+- [x] 의존성(`spring-boot-starter-restclient`, `-test`)과 `spring.http.clients` ← `HTTP_CLIENT_*`(`.env.example`, `test.env`): `AppApplicationTests`에 타임아웃 바인딩 테스트
+  > 메모: 2026-12-06 `AppApplicationTests.httpClientSettings_useConfiguredTimeouts` 추가. 의존성 전 컴파일 실패, 의존성만 넣었을 때 `expected: 3S but was: null`로 Red 2단계 확인 → 설정 후 전체 60/60
 - [ ] import-control: `infrastructure`에서 `org.springframework.web.client` 허용(disallow보다 먼저), CONVENTIONS 1절 표 갱신
 - [ ] 문서: CONVENTIONS에 외부 API 호출 규칙(`RestClient.Builder` 주입·`baseUrl`, 예외 변환과 cause 보존, 트랜잭션 밖 호출, `@RestClientTest` + `MockRestServiceServer`), ARCHITECTURE 설정 절
 
