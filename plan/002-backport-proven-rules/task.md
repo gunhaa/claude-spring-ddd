@@ -53,6 +53,8 @@
 - [x] 문서: CONVENTIONS 12절(첫 배포 전 `V1` 하나·동결, 이름 규칙, `COMMENT`), `tdd-green` 마이그레이션 지침, AGENTS 저장소 지도, ARCHITECTURE 설정·테스트 절
   > 메모: 2026-12-06 예시 이름은 `products`·`order_items`·`uk_products_code`로 일반화, 템플릿엔 V1이 없어 "첫 Entity를 만들 때 만든다"를 더함. `tdd-green`에 복수형·`COMMENT`도 적음. ARCHITECTURE 7·8절(스키마 규칙 행 추가)
 
+> Phase 4 Refactor 리뷰(2026-12-06, tdd-refactor): 컬럼 COMMENT 검사도 `BASE TABLE`만 보게 함(MySQL은 뷰 컬럼에 COMMENT를 못 단다), AGENTS 5절·PR 템플릿의 "마이그레이션 추가"를 V1 수정/동결 후 추가로 맞춤(빠진 갱신). SQL 동작과 R__ 체크섬(컨테이너 재사용 없음) 문제없음 확인, 65/65
+
 ## Phase 5. ADR
 
 완료 기준: `docs/adr/README.md`만 읽어도 언제·어떻게 쓰는지 알 수 있고, 계획 흐름의 각 단계가 그 문서를 가리킨다

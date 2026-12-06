@@ -16,7 +16,7 @@
 ## 검증
 
 - [ ] `./gradlew check` 통과 (테스트·ArchUnit·Spotless·Checkstyle)
-- [ ] Entity를 바꿨다면 `db/migration`에 Flyway 마이그레이션 추가
+- [ ] Entity를 바꿨다면 `db/migration`에 Flyway 마이그레이션 반영 (첫 배포 전에는 `V1__init_schema.sql` 수정, 동결 후에는 새 버전 추가)
 - [ ] 패키지·엔티티·API·외부 연동·설정이 바뀌었다면 `ARCHITECTURE.md` 반영
 
 ## 리뷰 포인트

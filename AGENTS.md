@@ -113,7 +113,7 @@
 
 - Java 25, Spring Boot 4.2.0, Gradle Kotlin DSL, MySQL 8.4, Lombok.
 - Boot 4는 starter·테스트 어노테이션 패키지가 3.x와 다르다. import 경로는 추측하지 말고 클래스패스에서 확인한다.
-- 스키마는 Flyway 마이그레이션만으로 바꾼다. 모든 환경이 `ddl-auto: validate`이므로 Entity를 추가·변경하면 같은 변경에서 `db/migration`에 마이그레이션을 추가해야 테스트가 통과한다. 규칙은 CONVENTIONS.md 12절.
+- 스키마는 Flyway 마이그레이션만으로 바꾼다. 모든 환경이 `ddl-auto: validate`이므로 Entity를 추가·변경하면 같은 변경에서 `db/migration`의 마이그레이션도 바꿔야 테스트가 통과한다(첫 배포 전에는 `V1__init_schema.sql`을 고치고, 동결 후에는 새 버전 추가). 규칙은 CONVENTIONS.md 12절.
 - DB 테스트는 Testcontainers MySQL을 쓴다. DB가 필요한 테스트에는 `@Import(TestcontainersConfig.class)`를, JPA 슬라이스에는 추가로 `@AutoConfigureTestDatabase(replace = NONE)`를 붙인다. 로컬 개발 DB(compose)는 테스트에 쓰지 않는다.
 - 문서·주석·`@DisplayName`은 한국어, 코드 식별자는 영어.
 - 이름·API·에러 응답·Lombok·로깅·테스트·커밋 규칙은 [CONVENTIONS.md](./CONVENTIONS.md)를 따른다. 작업을 끝내기 전에 `./gradlew spotlessApply check`가, `.md`를 바꿨다면 `npx markdownlint-cli2`도 통과해야 한다.
