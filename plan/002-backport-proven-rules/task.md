@@ -40,6 +40,8 @@
 - [x] `WEB_COMMONS_ONLY_IN_PRESENTATION`
   > 메모: 2026-12-06 임시 fixture(application이 import 없이 FQN으로 `FieldViolation` 참조)는 규칙 전 ArchUnit 18/18·Checkstyle 위반 0으로 둘 다 놓침 → 규칙 추가 후 이 규칙만 실패 → presentation에서 쓰면 19/19 통과. fixture 삭제. 템플릿엔 `common.security`가 없어 `common.web`만 대상. import-control 주석, ARCHITECTURE 3.2 갱신
 
+> Phase 3 Refactor 리뷰(2026-12-06, tdd-refactor): ARCHITECTURE 3.2의 `common.web` 사용 금지 범위에 infrastructure 추가(빠진 갱신), `WEB_COMMONS_ONLY_IN_PRESENTATION`을 계층 절로 옮김. Spring Data 4.2.0 계층(`JpaRepository` → `ListCrudRepository`·`ListPagingAndSortingRepository`)이 모두 규칙에 걸림을 javap로 확인. 남은 지적: `JpaSpecificationExecutor`(일괄 `update`·`delete` 포함)·`QueryByExampleExecutor`는 `Repository`를 상속하지 않아 규칙을 통과함 → 사용자 결정 대기
+
 ## Phase 4. DB 규칙
 
 완료 기준: 테스트 전용 테이블이 복수형·`COMMENT` 규칙을 지키고, `SchemaConventionTest`가 테이블·컬럼 `COMMENT` 누락을 잡는다
