@@ -76,6 +76,7 @@
 |---|---|---|
 | 2026-12-06 | 범위는 예외·RestClient·Repository·`common.web` 규칙·DB 규칙·ADR (사용자 결정) | 머지 규칙·CI 필터는 이번에 빼고, Security는 프로젝트마다 다른 결정이라 기본 템플릿에서 제외 |
 | 2026-12-06 | `BusinessException`은 deprecated로 남기지 않고 지운다 | 템플릿이라 기존 사용자 코드가 없다. 두 방식이 공존하면 새 프로젝트가 어느 쪽을 따를지 헷갈린다 |
+| 2026-12-06 | Repository 규칙은 `JpaRepository`·`CrudRepository`·`PagingAndSortingRepository` 상속만 막고, `JpaSpecificationExecutor`·`QueryByExampleExecutor` 같은 실행기 mixin은 막지 않는다 (사용자 결정) | application은 domain 인터페이스 타입으로만 Repository를 받고 infrastructure 의존은 계층 규칙이 막으므로 추가 메서드가 밖으로 노출되지 않는다. `JpaRepository`는 습관적 기본값이라 자동으로 막을 가치가 있지만 실행기는 명시적으로 고르는 선택이라 리뷰로 충분하고, 막으면 domain 메서드를 Specification으로 구현하는 정당한 사용도 막힌다 |
 | 2026-12-06 | 한 계획·한 PR로 진행하고 Phase로 나눈다 | 모두 실사용에서 검증된 변경의 이식이고 CONVENTIONS·AGENTS·ARCHITECTURE를 함께 고친다. Phase마다 커밋해 이력은 나뉜다 |
 
 ## 5. 열린 질문
