@@ -68,4 +68,7 @@
 
 완료 기준: `./gradlew check`·`npx markdownlint-cli2` 통과, `ArchitectureTest` 실행 확인
 
-- [ ] 최종 검증과 결과 기록
+- [x] 최종 검증과 결과 기록
+  > 메모: 2026-12-06 `./gradlew check` 통과(마지막 실행 뒤 문서만 바뀌어 `test`는 UP-TO-DATE), 결과 XML 65/65, `ArchitectureTest` 19개 실패 0, markdownlint 0 issues
+
+> 최종 검증: 2026-12-06 ./gradlew check·markdownlint 통과, 테스트 65/65
