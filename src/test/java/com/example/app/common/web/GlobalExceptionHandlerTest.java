@@ -54,13 +54,13 @@ class GlobalExceptionHandlerTest {
     @Test
     @DisplayName("DomainException은 오류 코드의 종류에 맞는 상태 코드와 Problem Details로 응답한다")
     void domainException_respondsWithProblemDetail() throws Exception {
-        mockMvc.perform(get("/test/business").header(TraceIdFilter.HEADER_NAME, "trace-1"))
+        mockMvc.perform(get("/test/domain").header(TraceIdFilter.HEADER_NAME, "trace-1"))
                 .andExpect(status().isConflict())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.title").value("Conflict"))
                 .andExpect(jsonPath("$.detail").value("샘플이 이미 있습니다."))
-                .andExpect(jsonPath("$.instance").value("/test/business"))
+                .andExpect(jsonPath("$.instance").value("/test/domain"))
                 .andExpect(jsonPath("$.code").value("SAMPLE_DUPLICATED"))
                 .andExpect(jsonPath("$.traceId").value("trace-1"));
     }
@@ -165,7 +165,7 @@ class GlobalExceptionHandlerTest {
         int expectedStatus = expectedStatus(type).value();
 
         // when / then
-        mockMvc.perform(get("/test/business/{type}", type))
+        mockMvc.perform(get("/test/domain/{type}", type))
                 .andExpect(status().is(expectedStatus))
                 .andExpect(jsonPath("$.status").value(expectedStatus))
                 .andExpect(jsonPath("$.code").value(errorCode.code()))
@@ -197,7 +197,7 @@ class GlobalExceptionHandlerTest {
     @DisplayName("DomainException 에러 응답에도 X-Request-Id 헤더가 있고 본문 traceId와 같다")
     void domainException_respondsWithRequestIdHeaderEqualToTraceId() throws Exception {
         // given / when
-        MvcResult result = mockMvc.perform(get("/test/business")).andReturn();
+        MvcResult result = mockMvc.perform(get("/test/domain")).andReturn();
 
         // then
         assertRequestIdHeaderEqualsTraceId(result);
@@ -291,13 +291,13 @@ class GlobalExceptionHandlerTest {
     @RestController
     static class TestController {
 
-        @GetMapping("/test/business")
-        void business() {
+        @GetMapping("/test/domain")
+        void domain() {
             throw new TestDomainException(TestErrorCode.SAMPLE_DUPLICATED);
         }
 
-        @GetMapping("/test/business/{type}")
-        void businessOfType(@PathVariable ErrorType type) {
+        @GetMapping("/test/domain/{type}")
+        void domainOfType(@PathVariable ErrorType type) {
             throw new TestDomainException(new TypedErrorCode(type));
         }
 

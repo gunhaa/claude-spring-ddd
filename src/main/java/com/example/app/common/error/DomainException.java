@@ -1,7 +1,7 @@
 package com.example.app.common.error;
 
 /**
- * 도메인별 예외의 공통 상위 클래스. 각 Bounded Context는 이 클래스를 상속한 자기 예외를 던지고, HTTP 응답 변환은
+ * 컨텍스트 예외({@code XxxException})의 공통 상위 클래스. 각 Bounded Context는 이 클래스를 상속한 자기 예외를 던지고, HTTP 응답 변환은
  * {@code GlobalExceptionHandler}가 맡는다.
  */
 public abstract class DomainException extends RuntimeException {

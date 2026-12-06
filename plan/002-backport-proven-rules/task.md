@@ -16,6 +16,8 @@
 - [x] 문서: CONVENTIONS 7절(컨텍스트 예외 규칙)·13절 예시, AGENTS 6절, ARCHITECTURE 3.1·6.1·8절
   > 메모: 2026-12-06 CONVENTIONS 4절(실제 절 번호. 컨텍스트 예외 규칙과 `ProductException` 모양 예시 추가)·13절 예시, AGENTS 6절, ARCHITECTURE 3.1·6.1·8절, `ErrorCode.message()` Javadoc 갱신. `./gradlew check`·markdownlint 통과
 
+> Phase 1 Refactor 리뷰(2026-12-06, tdd-refactor): 테스트 경로·메서드의 `business` 이름을 `domain`으로, `DomainException` Javadoc 용어를 "컨텍스트 예외"로 맞춤. 남은 지적 없음, 59/59 통과
+
 ## Phase 2. RestClient
 
 완료 기준: 앱의 `HttpClientSettings`에 `HTTP_CLIENT_*` 타임아웃이 들어가고, `infrastructure`가 `web.client`를 import해도 Checkstyle을 통과하며, CONVENTIONS만 보고 외부 API 클라이언트를 만들 수 있다
