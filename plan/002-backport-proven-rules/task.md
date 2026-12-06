@@ -29,6 +29,8 @@
 - [x] 문서: CONVENTIONS에 외부 API 호출 규칙(`RestClient.Builder` 주입·`baseUrl`, 예외 변환과 cause 보존, 트랜잭션 밖 호출, `@RestClientTest` + `MockRestServiceServer`), ARCHITECTURE 설정 절
   > 메모: 2026-12-06 CONVENTIONS 14절 신설(절 번호를 밀지 않으려고 끝에 둠)·7절 한 줄, ARCHITECTURE 3.3·7·8절, AGENTS·README 요약. 예시 코드(`StockApiReader`·테스트)는 임시 `product` fixture로 컴파일·`@RestClientTest` 2/2·Checkstyle·ArchUnit 17개 통과를 확인한 뒤 그대로 옮기고 fixture 삭제
 
+> Phase 2 Refactor 리뷰(2026-12-06, tdd-refactor): 9절 Bean 표에서 외부 API 클라이언트를 `@Component`로, 14절 트랜잭션 설명을 "클래스 수준 readOnly 금지·저장은 다른 서비스의 `@Transactional` 메서드"로 바로잡음. 리드가 빈 본문 null 검사·본문 변환 실패 설명·13절→14절 참조를 더하고, 14절 코드 블록을 그대로 추출한 fixture로 재검증(2/2, ArchUnit 17). `AppApplicationTests`의 `@Autowired` 변경은 빈이 없을 때 다른 테스트까지 깨지므로 `getBean`으로 유지
+
 ## Phase 3. 계층 규칙 (ArchUnit)
 
 완료 기준: 두 규칙이 `ArchitectureTest`에 있고, 위반 예시를 넣으면 실패함을 확인했다

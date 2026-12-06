@@ -139,8 +139,8 @@ DTO는 Lombok 대신 `record`를 쓴다.
 
 | 방식 | 쓰는 경우 |
 |---|---|
-| `@Component` 계열 (`@RestController`, `@Service`, `@Repository`, `@Component`) | 이 프로젝트에서 만든 클래스이고 구현이 하나일 때. Controller, Application Service, Repository 구현, Filter, ControllerAdvice |
-| `@Configuration` + `@Bean` | ① 외부 라이브러리·JDK 객체 (`Clock`, `RestClient`, 외부 API 클라이언트) ② `@Enable*` 설정 (`@EnableJpaAuditing`) ③ 구현이 여러 개라 환경·설정으로 골라야 할 때 (`@Profile`, `@ConditionalOnProperty`) |
+| `@Component` 계열 (`@RestController`, `@Service`, `@Repository`, `@Component`) | 이 프로젝트에서 만든 클래스이고 구현이 하나일 때. Controller, Application Service, Repository 구현, 외부 API 클라이언트(14절), Filter, ControllerAdvice |
+| `@Configuration` + `@Bean` | ① 외부 라이브러리·JDK 객체 (`Clock`) ② `@Enable*` 설정 (`@EnableJpaAuditing`) ③ 구현이 여러 개라 환경·설정으로 골라야 할 때 (`@Profile`, `@ConditionalOnProperty`) |
 
 - 구현이 하나일 때는 `@Component`로 시작하고, 구현이 둘 이상이 되어 선택이 필요해지면 그 빈만 `@Configuration`으로 옮긴다.
 - 의존성은 생성자로 주입한다(`@RequiredArgsConstructor` + `private final`). **[자동]**
@@ -216,7 +216,7 @@ public class OrderService {
 
 - 메서드 이름은 상태 전이의 의도로 짓는다: `cancel()`, `ship()`, `approve()`. `changeStatus(OrderStatus)`처럼 아무 상태로나 바꿀 수 있는 메서드는 전이 규칙을 숨기므로 쓰지 않는다. 꼭 필요하면 메서드 안에서 허용된 전이인지 검사한다.
 - 상태는 `enum` + `@Enumerated(EnumType.STRING)`으로 저장한다(`ORDINAL`은 상수 순서가 바뀌면 데이터가 깨진다).
-- Application Service는 클래스에 `@Transactional(readOnly = true)`, 쓰기 메서드에 `@Transactional`을 붙인다.
+- Application Service는 클래스에 `@Transactional(readOnly = true)`, 쓰기 메서드에 `@Transactional`을 붙인다. 외부 API를 부르는 서비스는 예외다(14절).
 - `save()`는 새 Aggregate를 저장할 때만 부른다. 조회한 Aggregate의 변경은 트랜잭션이 끝날 때 반영된다.
 - 상태 전이 규칙은 `domain` 단위 테스트(Spring 없음)로 검증하고, Service 테스트는 조회·호출 흐름만 검증한다.
 - 금지: domain의 public `setXxx()` **[자동]**, Service에서 상태를 읽고 `if`로 전이를 판단하는 코드.
@@ -225,8 +225,8 @@ public class OrderService {
 
 - 외부 API 클라이언트는 `infrastructure`에 두고 `domain` 인터페이스를 구현한다. `domain`·`application`은 HTTP를 모른다.
 - `RestClient`는 Boot가 주는 `RestClient.Builder`를 생성자로 받아 `baseUrl(...)`로 만든다. 이 빌더에 `spring.http.clients`의 연결·읽기 타임아웃(`HTTP_CLIENT_*`)이 적용되어 있다. `RestClient.create()`나 `new RestTemplate()`으로 직접 만들면 타임아웃이 빠진다.
-- 호출 실패는 그 컨텍스트의 예외로 바꾸고 원인을 넘긴다. `RestClientException`은 4xx·5xx 응답(`RestClientResponseException`)과 연결·타임아웃 실패를 모두 포함한다. 응답 상태로 구분해야 하면 `RestClientResponseException`을 먼저 잡아 `ErrorCode`를 고른다.
-- 외부 호출은 트랜잭션 밖에서 한다. 응답을 기다리는 동안 DB 커넥션을 잡지 않도록, Application Service는 외부 호출을 먼저 하고 저장만 `@Transactional` 메서드에서 한다.
+- 호출 실패는 그 컨텍스트의 예외로 바꾸고 원인을 넘긴다. `RestClientException`은 4xx·5xx 응답(`RestClientResponseException`), 연결·타임아웃 실패, 응답 본문 변환 실패를 모두 포함한다. 본문이 비면 `body()`는 `null`을 돌려주므로 따로 검사한다. 응답 상태로 구분해야 하면 `RestClientResponseException`을 먼저 잡아 `ErrorCode`를 고른다.
+- 외부 호출은 트랜잭션 밖에서 한다. 응답을 기다리는 동안 DB 커넥션을 잡지 않도록, 외부 호출을 하는 Application Service에는 클래스 수준 `@Transactional(readOnly = true)`(13절)를 붙이지 않고, 외부 호출 뒤 저장은 다른 Application Service의 `@Transactional` 메서드를 불러서 한다. 같은 클래스의 `@Transactional` 메서드를 부르면 프록시를 거치지 않아 트랜잭션이 걸리지 않는다.
 
 ```java
 @Component
@@ -248,8 +248,11 @@ public class StockApiReader implements StockReader { // StockReader는 product.d
                     .uri("/stocks/{productId}", productId)
                     .retrieve()
                     .body(StockResponse.class);
+            if (response == null) { // 본문이 비면 body()는 null
+                throw new ProductException(ProductErrorCode.STOCK_API_ERROR);
+            }
             return response.quantity();
-        } catch (RestClientException e) { // 4xx·5xx 응답과 연결·타임아웃 실패를 모두 포함
+        } catch (RestClientException e) { // 4xx·5xx 응답, 연결·타임아웃·본문 변환 실패
             throw new ProductException(ProductErrorCode.STOCK_API_ERROR, e); // STOCK_API_ERROR는 EXTERNAL_FAILURE(502)
         }
     }
