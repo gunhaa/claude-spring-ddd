@@ -17,7 +17,7 @@ skills:
 
 1. 실패 테스트와 `plan.md`의 설계를 읽는다.
 2. 테스트를 통과시키는 데 필요한 코드만 작성한다. 테스트가 요구하지 않는 기능·추상화·설정은 넣지 않는다.
-   Entity를 추가·변경했으면 Flyway 마이그레이션(`src/main/resources/db/migration/V{n}__{설명}.sql`)도 함께 추가한다. 모든 환경이 `ddl-auto: validate`라 없으면 테스트가 시작하지 않는다(CONVENTIONS.md 12절).
+   Entity를 추가·변경했으면 Flyway 마이그레이션도 함께 바꾼다. 첫 배포 전에는 새 버전을 만들지 않고 `src/main/resources/db/migration/V1__init_schema.sql`을 고친다(없으면 만든다. 동결 후에는 `V{n}__{설명}.sql` 추가). 테이블은 복수형, 모든 테이블·컬럼에 `COMMENT`. 모든 환경이 `ddl-auto: validate`라 없으면 테스트가 시작하지 않는다(CONVENTIONS.md 12절).
 3. 대상 테스트를 실행해 통과를 확인한 뒤, `./gradlew test`로 **전체 테스트**가 통과하는지 확인한다.
 
 ## 금지

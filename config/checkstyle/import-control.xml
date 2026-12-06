@@ -11,6 +11,7 @@
 <import-control pkg="com.example.app" strategyOnMismatch="allowed">
 
     <subpackage name="common">
+        <!-- common.web은 presentation과 같은 위치다. domain·application·infrastructure에서 import하지 않는다(아래 계층 규칙, ArchUnit WEB_COMMONS_ONLY_IN_PRESENTATION) -->
         <!-- 에러 모델은 모든 계층이 쓰므로 Spring·웹에 의존하지 않는다 -->
         <subpackage name="error">
             <disallow pkg="org.springframework"/>
@@ -41,8 +42,10 @@
             <disallow pkg="jakarta.servlet"/>
         </subpackage>
 
-        <!-- infrastructure: domain 인터페이스를 구현한다. 웹 계층을 모르고 트랜잭션 경계를 정하지 않는다 -->
+        <!-- infrastructure: domain 인터페이스를 구현한다. 웹 계층(Controller 쪽)을 모르고 트랜잭션 경계를 정하지 않는다 -->
         <subpackage name="infrastructure">
+            <!-- 외부 API를 부르는 HTTP 클라이언트(RestClient)는 허용. 첫 일치가 적용되므로 아래 disallow보다 먼저 둔다 -->
+            <allow pkg="org.springframework.web.client"/>
             <disallow pkg="com\.example\.app\.[^.]+\.presentation" regex="true"/>
             <disallow pkg="com.example.app.common.web"/>
             <disallow pkg="org.springframework.web"/>

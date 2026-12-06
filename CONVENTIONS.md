@@ -21,7 +21,7 @@
 
 | 분류 | 규칙 |
 |---|---|
-| 계층 의존 | `domain` → 다른 계층·Spring·`jakarta.servlet`·`jakarta.transaction` 금지 (JPA 매핑만 허용)<br>`application` → `infrastructure`·`presentation`·`org.springframework.web`·`org.springframework.http` 금지<br>`infrastructure` → `presentation`·웹·`@Transactional` 금지<br>`presentation` → `infrastructure`·`*Repository`·Spring Data·`@Transactional` 금지<br>`domain`·`application` → `common.config` 금지<br>`common.error` → Spring·웹 금지 |
+| 계층 의존 | `domain` → 다른 계층·Spring·`jakarta.servlet`·`jakarta.transaction` 금지 (JPA 매핑만 허용)<br>`application` → `infrastructure`·`presentation`·`org.springframework.web`·`org.springframework.http` 금지<br>`infrastructure` → `presentation`·웹(`org.springframework.web`, 단 외부 API용 `web.client`는 허용)·`@Transactional` 금지<br>`presentation` → `infrastructure`·`*Repository`·Spring Data·`@Transactional` 금지<br>`domain`·`application` → `common.config` 금지<br>`common.error` → Spring·웹 금지 |
 | 금지 API | JUnit 4(`org.junit.Test` 등) → JUnit 5 / `javax.persistence`·`javax.validation`·`javax.servlet` → `jakarta.*` / `java.util.Date`·`Calendar`·`SimpleDateFormat` → `java.time` / `jakarta.transaction.Transactional` → Spring `@Transactional` / `System.out`·`System.err`·`printStackTrace()` → 로거 / 필드 주입 `@Autowired` → 생성자 주입 (테스트는 허용) / `new Boolean()` 등 래퍼 생성자 |
 | 이름 | 패키지 소문자, 클래스 `PascalCase`, 메서드·변수 `camelCase` (테스트 메서드는 `_` 허용), 상수 `UPPER_SNAKE_CASE`, 약어도 단어처럼 (`HttpClient`) |
 | 클래스 설계 | public 필드 금지, 유틸리티 클래스는 private 생성자, 예외 클래스 필드는 `final`, 상수 전용 인터페이스 금지, 오버로드 메서드는 붙여서 선언, 불필요한 기본값 초기화(`= null`, `= 0`) 금지 |
@@ -42,6 +42,19 @@
 
 - 약어도 단어처럼 쓴다: `HttpClient`, `userId` (`HTTPClient`, `userID` 아님). **[자동]**
 - 상태 변경 메서드는 의도를 이름에 드러낸다: `changeName()`, `cancel()` (`setName()`, `update()` 아님).
+- Repository는 domain 인터페이스에 쓰는 메서드만 추상 시그니처로 선언하고(default 구현 없음), infrastructure의 `JpaXxxRepository`는 `JpaRepository`가 아니라 `Repository<T, ID>`와 domain 인터페이스를 함께 상속한다. 구현은 Spring Data가 만든다: `save`·`findById`·`delete`처럼 기본 구현과 시그니처가 같은 메서드는 `SimpleJpaRepository`로, 나머지는 메서드 이름을 해석한 쿼리로 연결된다. 그래서 domain 메서드 이름은 Spring Data 규칙을 따른다. 규칙 밖의 이름이 필요해지면 `JpaXxxRepository`에 default 메서드로 위임하거나 어댑터 클래스를 둔다. **[자동]** `ArchitectureTest`
+
+  ```java
+  // domain: 쓰는 메서드만 선언한다. deleteAll·findAll 같은 메서드는 노출되지 않는다
+  public interface ProductRepository {
+      Product save(Product product);
+      Optional<Product> findById(Long id);
+      Optional<Product> findByCode(ProductCode code);  // 이름 해석 쿼리
+  }
+
+  // infrastructure
+  public interface JpaProductRepository extends Repository<Product, Long>, ProductRepository {}
+  ```
 
 ## 3. API
 
@@ -69,15 +82,34 @@
 
 `errors`는 입력 검증 실패일 때만 들어간다.
 
-- 비즈니스 규칙 위반은 `BusinessException`에 컨텍스트의 `ErrorCode`를 담아 던진다.
+- 비즈니스 규칙 위반은 컨텍스트 예외에 그 컨텍스트의 `ErrorCode`를 담아 던진다. 컨텍스트 예외는 `common.error.DomainException`(abstract)을 상속하고 자기 `XxxErrorCode`만 받으므로, 다른 컨텍스트의 코드를 넣으면 컴파일 오류가 난다.
 
   ```java
-  throw new BusinessException(ProductErrorCode.PRODUCT_NOT_FOUND);
-  throw new BusinessException(ProductErrorCode.PRODUCT_NOT_FOUND, "상품 %d을 찾을 수 없습니다.".formatted(id));
+  throw new ProductException(ProductErrorCode.PRODUCT_NOT_FOUND);  // detail = ErrorCode 기본 메시지
+  throw new ProductException(ProductErrorCode.STOCK_API_ERROR, e);  // 외부 호출 실패처럼 원인 예외가 있을 때
   ```
 
+- 새 컨텍스트는 `domain` 패키지에 `XxxErrorCode`와 `XxxException`을 함께 둔다. `XxxException`은 `final`이고 생성자는 `(code)`와 `(code, cause)` 두 개뿐이다. 상황 구분은 예외 클래스가 아니라 `ErrorCode`가 맡는다.
+
+  ```java
+  public final class ProductException extends DomainException {
+
+      public ProductException(ProductErrorCode errorCode) {
+          super(errorCode);
+      }
+
+      public ProductException(ProductErrorCode errorCode, Throwable cause) {
+          super(errorCode, cause);
+      }
+  }
+  ```
+
+- 응답 `detail`은 항상 `ErrorCode.message()`다. 다른 문구가 필요하면 문자열을 넘기지 말고 `ErrorCode`를 추가한다.
+- cause는 응답에 나가지 않는다. `ErrorType`이 5xx(`INTERNAL`, `UNAVAILABLE`, `EXTERNAL_FAILURE`)면 스택 트레이스와 함께 ERROR 로그에 남고, 4xx면 `code`와 메시지만 WARN 로그에 남는다.
+- 특정 컨텍스트에 속하지 않는 실패(미인증, 권한 없음 등)는 `common.error.CommonException(CommonErrorCode)`로 던진다. `DomainException`과 별개다.
+
 - `ErrorCode`는 `ErrorType`(`INVALID_INPUT`, `NOT_FOUND`, `CONFLICT` 등)만 정하고 HTTP 상태 코드는 모른다. 변환은 `GlobalExceptionHandler`가 한다.
-- `detail`은 클라이언트에 그대로 노출된다. SQL, 스택 정보, 내부 ID 규칙 같은 내부 정보를 넣지 않는다.
+- `ErrorCode`의 메시지는 응답 `detail`로 클라이언트에 그대로 노출된다. SQL, 스택 정보, 내부 ID 규칙 같은 내부 정보를 넣지 않는다.
 - Controller·Service에서 `try-catch`로 에러 응답을 직접 만들지 않는다.
 - 클라이언트는 `code`로 분기하고, `detail`은 사람이 읽는 메시지로만 쓴다.
 
@@ -108,6 +140,7 @@ DTO는 Lombok 대신 `record`를 쓴다.
 - `@DisplayName`: 기대 동작을 한국어 문장으로 적는다.
 - 본문은 given / when / then 순서로 빈 줄을 두어 나눈다.
 - 계층별 테스트 종류는 [ARCHITECTURE.md 3.3절](./ARCHITECTURE.md#33-계층별-테스트)을 따른다.
+- 외부 API 클라이언트는 `@RestClientTest` + `MockRestServiceServer`로 테스트한다(14절).
 
 ## 8. 커밋
 
@@ -119,8 +152,8 @@ DTO는 Lombok 대신 `record`를 쓴다.
 
 | 방식 | 쓰는 경우 |
 |---|---|
-| `@Component` 계열 (`@RestController`, `@Service`, `@Repository`, `@Component`) | 이 프로젝트에서 만든 클래스이고 구현이 하나일 때. Controller, Application Service, Repository 구현, Filter, ControllerAdvice |
-| `@Configuration` + `@Bean` | ① 외부 라이브러리·JDK 객체 (`Clock`, `RestClient`, 외부 API 클라이언트) ② `@Enable*` 설정 (`@EnableJpaAuditing`) ③ 구현이 여러 개라 환경·설정으로 골라야 할 때 (`@Profile`, `@ConditionalOnProperty`) |
+| `@Component` 계열 (`@RestController`, `@Service`, `@Repository`, `@Component`) | 이 프로젝트에서 만든 클래스이고 구현이 하나일 때. Controller, Application Service, Repository 구현, 외부 API 클라이언트(14절), Filter, ControllerAdvice |
+| `@Configuration` + `@Bean` | ① 외부 라이브러리·JDK 객체 (`Clock`) ② `@Enable*` 설정 (`@EnableJpaAuditing`) ③ 구현이 여러 개라 환경·설정으로 골라야 할 때 (`@Profile`, `@ConditionalOnProperty`) |
 
 - 구현이 하나일 때는 `@Component`로 시작하고, 구현이 둘 이상이 되어 선택이 필요해지면 그 빈만 `@Configuration`으로 옮긴다.
 - 의존성은 생성자로 주입한다(`@RequiredArgsConstructor` + `private final`). **[자동]**
@@ -149,10 +182,15 @@ DTO는 Lombok 대신 `record`를 쓴다.
 ## 12. DB 스키마 (Flyway)
 
 - 스키마는 `src/main/resources/db/migration`의 Flyway 마이그레이션으로만 바꾼다. 모든 환경이 `ddl-auto: validate`라서 Entity와 테이블이 다르면 앱과 테스트가 시작하지 않는다. **[자동]**
-- 파일 이름: `V{n}__{설명}.sql`, 설명은 snake_case 영어 (예: `V1__create_product.sql`, `V2__add_product_price.sql`). 번호는 기존 최대 번호 + 1.
-- **이미 커밋한 마이그레이션은 고치지 않는다.** 바꿀 게 있으면 새 버전을 추가한다. Flyway가 체크섬 불일치로 시작을 막는다.
+- **첫 배포 전에는 `V1__init_schema.sql` 하나만 쓴다.** 첫 Entity를 만들 때 이 파일을 만들고, 그 뒤로 테이블을 추가하거나 바꿀 때도 새 버전을 만들지 않고 `V1`을 고친다. 지켜야 할 운영 데이터가 없으므로 개발 중의 시행착오를 이력으로 남기지 않는다.
+  - `V1`을 고치면 로컬 DB는 체크섬 불일치로 시작하지 않는다. `docker compose down -v`로 볼륨을 지우고 다시 띄운다. 테스트·CI는 Testcontainers가 매번 새 DB를 만들어 영향이 없다.
+- **첫 배포(데이터를 지켜야 하는 DB에 처음 적용)부터 `V1`을 동결한다.** 그 뒤로는 커밋한 마이그레이션을 고치지 않고 새 버전을 추가한다. Flyway가 체크섬 불일치로 시작을 막는다.
+  - 동결 후 파일 이름: `V{n}__{설명}.sql`, 설명은 snake_case 영어 (예: `V2__add_product_price.sql`). 번호는 기존 최대 번호 + 1.
+  - 동결하는 커밋에서 이 절의 "첫 배포 전" 규칙을 지우고 동결 날짜를 적는다.
 - Entity를 추가·변경하는 커밋에 마이그레이션도 함께 넣는다. 테이블·컬럼 이름은 snake_case, 시각 컬럼은 `DATETIME(6)` (`BaseTimeEntity`의 `created_at`·`updated_at` 포함).
-- 테스트 전용 Entity의 테이블은 `src/test/resources/db/migration/R__test_only_tables.sql`에 추가한다. 운영 jar에 들어가지 않는다.
+- 테이블 이름은 **복수형**(`products`, `order_items`)이고 Entity는 `@Table(name = ...)`으로 맞춘다. 제약·인덱스 이름은 `uk_`·`fk_`·`idx_` + 테이블 이름 + 용도(`uk_products_code`).
+- 모든 테이블과 컬럼에 MySQL `COMMENT`를 단다. 무엇을 담는지, 값의 출처·단위·시간대, NULL의 의미를 적는다. SQL 주석(`--`)은 제약을 이렇게 둔 이유처럼 스키마 밖 설명에만 쓴다. **[자동]** `SchemaConventionTest`
+- 테스트 전용 Entity의 테이블은 `src/test/resources/db/migration/R__test_only_tables.sql`에 추가한다. 운영 jar에 들어가지 않는다. 이름·`COMMENT` 규칙은 운영 테이블과 같다(`SchemaConventionTest`가 함께 검사한다).
 - 로컬 DB가 마이그레이션과 어긋나면(예: 예전 `ddl-auto: update`로 만든 테이블) `docker compose down -v`로 볼륨을 지우고 다시 띄운다.
 
 ## 13. 상태 변경과 트랜잭션
@@ -171,7 +209,7 @@ public class Order extends BaseTimeEntity {
 
     public void cancel() {
         if (status == OrderStatus.SHIPPED) {
-            throw new BusinessException(OrderErrorCode.ORDER_ALREADY_SHIPPED);
+            throw new OrderException(OrderErrorCode.ORDER_ALREADY_SHIPPED);
         }
         this.status = OrderStatus.CANCELED;
     }
@@ -188,7 +226,7 @@ public class OrderService {
     @Transactional
     public void cancel(Long orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new BusinessException(OrderErrorCode.ORDER_NOT_FOUND));
+                .orElseThrow(() -> new OrderException(OrderErrorCode.ORDER_NOT_FOUND));
         order.cancel(); // dirty checking으로 커밋 시 UPDATE. save() 불필요
     }
 }
@@ -196,7 +234,73 @@ public class OrderService {
 
 - 메서드 이름은 상태 전이의 의도로 짓는다: `cancel()`, `ship()`, `approve()`. `changeStatus(OrderStatus)`처럼 아무 상태로나 바꿀 수 있는 메서드는 전이 규칙을 숨기므로 쓰지 않는다. 꼭 필요하면 메서드 안에서 허용된 전이인지 검사한다.
 - 상태는 `enum` + `@Enumerated(EnumType.STRING)`으로 저장한다(`ORDINAL`은 상수 순서가 바뀌면 데이터가 깨진다).
-- Application Service는 클래스에 `@Transactional(readOnly = true)`, 쓰기 메서드에 `@Transactional`을 붙인다.
+- Application Service는 클래스에 `@Transactional(readOnly = true)`, 쓰기 메서드에 `@Transactional`을 붙인다. 외부 API를 부르는 서비스는 예외다(14절).
 - `save()`는 새 Aggregate를 저장할 때만 부른다. 조회한 Aggregate의 변경은 트랜잭션이 끝날 때 반영된다.
 - 상태 전이 규칙은 `domain` 단위 테스트(Spring 없음)로 검증하고, Service 테스트는 조회·호출 흐름만 검증한다.
 - 금지: domain의 public `setXxx()` **[자동]**, Service에서 상태를 읽고 `if`로 전이를 판단하는 코드.
+
+## 14. 외부 API 호출
+
+- 외부 API 클라이언트는 `infrastructure`에 두고 `domain` 인터페이스를 구현한다. `domain`·`application`은 HTTP를 모른다.
+- `RestClient`는 Boot가 주는 `RestClient.Builder`를 생성자로 받아 `baseUrl(...)`로 만든다. 이 빌더에 `spring.http.clients`의 연결·읽기 타임아웃(`HTTP_CLIENT_*`)이 적용되어 있다. `RestClient.create()`나 `new RestTemplate()`으로 직접 만들면 타임아웃이 빠진다.
+- 호출 실패는 그 컨텍스트의 예외로 바꾸고 원인을 넘긴다. `RestClientException`은 4xx·5xx 응답(`RestClientResponseException`), 연결·타임아웃 실패, 응답 본문 변환 실패를 모두 포함한다. 본문이 비면 `body()`는 `null`을 돌려주므로 따로 검사한다. 응답 상태로 구분해야 하면 `RestClientResponseException`을 먼저 잡아 `ErrorCode`를 고른다.
+- 외부 호출은 트랜잭션 밖에서 한다. 응답을 기다리는 동안 DB 커넥션을 잡지 않도록, 외부 호출을 하는 Application Service에는 클래스 수준 `@Transactional(readOnly = true)`(13절)를 붙이지 않고, 외부 호출 뒤 저장은 다른 Application Service의 `@Transactional` 메서드를 불러서 한다. 같은 클래스의 `@Transactional` 메서드를 부르면 프록시를 거치지 않아 트랜잭션이 걸리지 않는다.
+
+```java
+@Component
+public class StockApiReader implements StockReader { // StockReader는 product.domain의 인터페이스
+
+    static final String BASE_URL = "https://stock.example.com";
+
+    private final RestClient restClient;
+
+    public StockApiReader(RestClient.Builder restClientBuilder) { // 타임아웃이 적용된 Boot의 빌더
+        this.restClient = restClientBuilder.baseUrl(BASE_URL).build();
+    }
+
+    @Override
+    public int readStock(long productId) {
+        try {
+            StockResponse response = restClient
+                    .get()
+                    .uri("/stocks/{productId}", productId)
+                    .retrieve()
+                    .body(StockResponse.class);
+            if (response == null) { // 본문이 비면 body()는 null
+                throw new ProductException(ProductErrorCode.STOCK_API_ERROR);
+            }
+            return response.quantity();
+        } catch (RestClientException e) { // 4xx·5xx 응답, 연결·타임아웃·본문 변환 실패
+            throw new ProductException(ProductErrorCode.STOCK_API_ERROR, e); // STOCK_API_ERROR는 EXTERNAL_FAILURE(502)
+        }
+    }
+
+    record StockResponse(int quantity) {}
+}
+```
+
+- 테스트는 `@RestClientTest(구현 클래스)` 슬라이스에서 `MockRestServiceServer`로 응답을 흉내 낸다. 실제 외부 서비스에 접속하지 않는다.
+
+```java
+@RestClientTest(StockApiReader.class)
+class StockApiReaderTest {
+
+    @Autowired
+    private StockApiReader reader;
+
+    @Autowired
+    private MockRestServiceServer server;
+
+    @Test
+    @DisplayName("재고 API가 실패하면 원인을 보존한 컨텍스트 예외로 바꾼다")
+    void readStock_whenServerError_throwsProductException() {
+        // given
+        server.expect(requestTo(StockApiReader.BASE_URL + "/stocks/1")).andRespond(withServerError());
+
+        // when, then
+        assertThatThrownBy(() -> reader.readStock(1L))
+                .isInstanceOf(ProductException.class)
+                .hasCauseInstanceOf(RestClientResponseException.class);
+    }
+}
+```

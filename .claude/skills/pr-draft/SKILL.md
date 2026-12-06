@@ -38,7 +38,7 @@ description: plan-task 계획 하나에 대응하는 GitHub Draft PR을 연다(o
    - 계획 ← `<repo-url>/blob/NNN-slug/plan/NNN-slug/plan.md`, `.../task.md`, 관련 이슈
    - 주요 변경 ← 3. 설계의 요지 ("구현 전"이라고 적는다)
    - 검증 ← 템플릿 체크박스 그대로 (모두 빈 칸)
-   - 리뷰 포인트 ← 4. 결정 기록과 5. 열린 질문. 열린 질문이 있으면 리뷰어가 답할 수 있게 그대로 옮긴다
+   - 리뷰 포인트 ← 4. 결정 기록과 5. 열린 질문. 열린 질문이 있으면 리뷰어가 답할 수 있게 그대로 옮긴다. 결정 기록이 `→ ADR-NNNN`으로 가리키는 ADR이 있으면 맨 앞에 `ADR-NNNN <결정 한 줄>`과 `<repo-url>/blob/NNN-slug/docs/adr/NNNN-slug.md` 링크로 적는다
 4. 제목·본문을 사용자에게 보여주고 확인받는다.
 5. `git push -u origin NNN-slug` → `gh pr create --draft --base main --title "<제목>" --body-file <임시 파일>`. 본문은 스크래치 디렉터리의 임시 파일로 넘긴다(따옴표·백틱이 깨지지 않게).
 6. PR 번호와 URL을 `plan.md`의 `PR` 칸에 적고 커밋·push한다: `docs: NNN PR 링크 기록`.
@@ -58,7 +58,7 @@ task 한 사이클이 끝날 때마다 리드가 커밋하고, 브랜치에 upst
    - 계획 링크를 archive 경로로 바꾼다: `<repo-url>/blob/main/plan/archive/NNN-slug/plan.md` (머지 뒤 영구히 유효한 주소. 머지 전에는 Files changed 탭에서 본다고 한 줄 덧붙인다)
    - 주요 변경 ← 실제로 바뀐 것: `git diff --stat main...HEAD`와 `ARCHITECTURE.md` 변경 절을 Bounded Context·Aggregate·API·설정·마이그레이션 단위로 요약
    - 검증 ← `task.md` 맨 아래 `> 최종 검증:` 줄을 인용하고, 해당하는 체크박스를 채운다. 해당 없는 항목은 `- [x] ~ (해당 없음)`
-   - 리뷰 포인트 ← 회고와 결정 기록 중 리뷰어가 판단해야 할 것
+   - 리뷰 포인트 ← 회고와 결정 기록 중 리뷰어가 판단해야 할 것. 이 PR의 ADR은 맨 앞에 두고 링크를 `<repo-url>/blob/main/docs/adr/NNNN-slug.md`로 바꾼다(ADR 파일은 옮겨지지 않으므로 머지 뒤에도 유효하다)
 4. 초안을 보여주고 확인받는다.
 5. `git push` → `gh pr edit <번호> --body-file <임시 파일>` → `gh pr ready <번호>`.
 6. `gh pr checks <번호>`로 CI 상태를 한 번 보여준다(기다리지 않는다). 머지는 사용자가 한다. 이 스킬은 머지하지 않는다.

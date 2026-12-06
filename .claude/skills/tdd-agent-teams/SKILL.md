@@ -48,7 +48,7 @@ description: 이 프로젝트의 코딩 작업을 TDD로 구현한다. 리드(�
 
 1. `task.md`에서 항목을 `[x]`로 바꾸고 바로 아래에 메모를 남긴다.
    `> 메모: <날짜> 테스트 <클래스명> 추가, 전체 <n>/<n> 통과`
-2. Green이 보고한 설계 결정은 `plan.md` 결정 기록에 추가한다.
+2. Green이 보고한 설계 결정은 `plan.md` 결정 기록에 추가한다. `docs/adr/README.md`의 기준을 모두 넘는 결정이면 사용자에게 ADR을 제안하고, 동의하면 `plan-task`의 `adr` 절차로 만든다.
 3. Refactor의 리뷰 지적 중 후속 작업이 필요한 것은 `task.md`에 `[ ]`로 추가하고 사용자에게 알린다.
 4. 패키지·엔티티·API·외부 연동·설정 중 바뀐 게 있으면 루트의 `ARCHITECTURE.md`에서 해당 절을 현재 상태로 고친다(규칙: `AGENTS.md` 2절). 바뀐 게 없으면 건너뛴다.
 5. **커밋·push**: 이번 사이클의 변경(코드·테스트·`task.md`·`plan.md`·`ARCHITECTURE.md`)을 한 커밋으로 남긴다. 제목은 Conventional Commits(CONVENTIONS.md 8절)로 작업 내용을 쓴다(예: `feat: 주문 취소 도메인 규칙 추가`). 브랜치가 `main`이면 커밋하지 말고 멈춰 사용자에게 알린다(계획 브랜치는 `plan-task new`가 만든다). 브랜치에 upstream이 있으면 `git push`해서 Draft PR과 CI에 반영한다.

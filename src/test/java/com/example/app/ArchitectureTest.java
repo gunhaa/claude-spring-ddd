@@ -95,6 +95,15 @@ class ArchitectureTest {
             .dependOnClassesThat(isInBoundedContext())
             .as("common은 특정 Bounded Context에 의존하지 않는다");
 
+    @ArchTest
+    static final ArchRule WEB_COMMONS_ONLY_IN_PRESENTATION = noClasses()
+            .that()
+            .resideInAnyPackage(DOMAIN, APPLICATION, INFRASTRUCTURE)
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage(BASE + ".common.web..")
+            .as("common.web은 presentation과 같은 위치다. domain·application·infrastructure에서 쓰지 않는다");
+
     // ===== Bounded Context =====
 
     @ArchTest
@@ -141,6 +150,18 @@ class ArchitectureTest {
             .as("Spring Data Repository 인터페이스는 infrastructure에 둔다 (domain에는 순수 Repository 인터페이스)");
 
     // ===== 계층별 책임 =====
+
+    @ArchTest
+    static final ArchRule SPRING_DATA_REPOSITORIES_EXPOSE_ONLY_DOMAIN_METHODS = noClasses()
+            .that()
+            .areAssignableTo("org.springframework.data.repository.Repository")
+            .and()
+            .areInterfaces()
+            .should()
+            .beAssignableTo("org.springframework.data.repository.CrudRepository")
+            .orShould()
+            .beAssignableTo("org.springframework.data.repository.PagingAndSortingRepository")
+            .as("Spring Data Repository는 JpaRepository 대신 Repository<T, ID>를 상속한다 (domain에 선언한 메서드만 노출)");
 
     @ArchTest
     static final ArchRule TRANSACTIONAL_CLASSES_ONLY_IN_APPLICATION = noClasses()

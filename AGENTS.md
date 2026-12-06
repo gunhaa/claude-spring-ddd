@@ -13,7 +13,7 @@
       ↓
 ② 구현      tdd-agent-teams 스킬  task 하나씩 Red → Green → Refactor (서브에이전트 팀)
       ↓
-③ 기록      task.md [x] + 메모, 설계 결정은 plan.md 결정 기록에, task마다 커밋·push
+③ 기록      task.md [x] + 메모, 설계 결정은 plan.md 결정 기록에(기준을 넘는 주요 결정만 docs/adr에 ADR로), task마다 커밋·push
       ↓
 ④ 구조 반영  ARCHITECTURE.md 갱신 (아래 2절 규칙)
       ↓
@@ -43,6 +43,7 @@
 | 문제를 발견함, 작업을 제안함 | `/issue-report bug <요약>` · `/issue-report task <제목>` |
 | 새 기능·작업을 계획 | `/plan-task new <제목> [#이슈]` (Draft PR까지 연다) |
 | 진행 현황 확인 | `/plan-task status` |
+| 되돌리기 비싸고 "왜?"가 남을 주요 결정 (기준은 `docs/adr/README.md`) | `/plan-task adr <제목>` (사용자 동의 후) |
 | 코드 구현·버그 수정 | `/tdd-agent-teams plan/NNN-slug` |
 | 오타·설정값 하나 같은 사소한 수정 | 리드가 직접 처리 (팀 스폰 안 함) |
 | 계획 완료 | `./gradlew check` 통과 확인 후 `/plan-task archive NNN` (PR을 Ready로 바꾼다) |
@@ -50,7 +51,7 @@
 ## 2. ARCHITECTURE.md 갱신 규칙
 
 - **언제:** TDD 사이클이 끝났을 때 패키지·엔티티·API·외부 연동·설정 중 하나라도 바뀌었으면 갱신한다. 계획을 archive하기 전에는 바뀐 게 없는지 반드시 한 번 더 확인한다.
-- **무엇을:** 현재 상태만 적는다. 새 Bounded Context는 Context Map에, Aggregate·Value Object는 도메인 모델에 추가한다. 계획·할 일은 `plan/`에, 결정의 이유는 `plan.md` 결정 기록에 둔다.
+- **무엇을:** 현재 상태만 적는다. 새 Bounded Context는 Context Map에, Aggregate·Value Object는 도메인 모델에 추가한다. 계획·할 일은 `plan/`에, 결정의 이유는 `plan.md` 결정 기록에(주요 결정은 `docs/adr/`에) 둔다. 구조의 근거가 ADR이면 해당 절에 ID(`ADR-NNNN`)만 적는다.
 - **어떻게:** 바뀐 절만 현재 상태로 고쳐 쓴다. 변경 이력·날짜·"이전에는 ~였다" 같은 과거 내용은 적지 않는다. 이력은 git이 관리한다.
 
 ## 3. 저장소 지도
@@ -60,7 +61,8 @@
 ├── README.md                 # 템플릿 목적, 시작하기 (init.sh)
 ├── AGENTS.md / CLAUDE.md     # 에이전트 지침 (CLAUDE.md → AGENTS.md)
 ├── ARCHITECTURE.md           # 현재 구조: DDD 계층·의존 방향, Context Map, 도메인, API, 설정
-├── CONVENTIONS.md            # 이름·API·에러 응답·Lombok·로깅·테스트·커밋·Bean 등록·Entity 시간·설정 값·DB 마이그레이션 규칙, 린트 도구
+├── docs/adr/                 # 주요 결정(ADR). README.md에 쓰는 기준·상태·목록
+├── CONVENTIONS.md            # 이름·API·에러 응답·Lombok·로깅·테스트·커밋·Bean 등록·Entity 시간·설정 값·DB 마이그레이션·상태 변경·외부 API 호출 규칙, 린트 도구
 ├── plan/
 │   ├── NNN-slug/plan.md      # 계획의 목표·설계·결정 기록
 │   ├── NNN-slug/task.md      # 실행 단위 작업과 진행 상태
@@ -68,8 +70,8 @@
 ├── src/main/java/com/example/app/
 │   └── common/               # Shared Kernel: 설정(config), 에러 모델(error), 생성·수정 시각 기반 Entity(audit), 에러 응답·추적 ID(web)
 ├── src/main/resources/       # application.yml(공통), application-local.yml, application-prod.yml
-│   └── db/migration/         # Flyway 마이그레이션 V{n}__{설명}.sql (스키마의 유일한 출처)
-├── .env.example              # 환경 변수 목록·기본값(DB 접속, 시간대, 부하 테스트로 정한 튜닝 값). 개인 값은 .env(커밋 금지)
+│   └── db/migration/         # Flyway 마이그레이션 (스키마의 유일한 출처, 첫 배포 전에는 V1__init_schema.sql 하나)
+├── .env.example              # 환경 변수 목록·기본값(DB 접속, 시간대, 외부 HTTP 타임아웃, 부하 테스트로 정한 튜닝 값). 개인 값은 .env(커밋 금지)
 ├── src/test/java/com/example/app/
 ├── src/test/resources/       # 테스트 전용 설정: config/application.yml(기본 프로필 test), application-test.yml, test.env(테스트 변수)
 │   └── db/migration/         # 테스트 전용 Entity의 테이블 (R__, 테스트에서만 적용)
@@ -86,7 +88,7 @@
 ├── .editorconfig
 └── .claude/
     ├── settings.json                # 공용 권한(gradlew·docker·markdownlint·git 조회). 개인 설정은 settings.local.json
-    ├── skills/plan-task/            # 계획 쌍 생성·갱신·보관, 템플릿
+    ├── skills/plan-task/            # 계획 쌍 생성·갱신·보관, ADR 작성, 템플릿(plan·task·adr)
     ├── skills/tdd-agent-teams/      # 리드의 TDD 진행 절차
     ├── skills/pr-draft/             # 계획별 Draft PR 열기(open)·Ready 전환(ready)
     ├── skills/issue-report/         # 이슈 양식에 맞춰 이슈 작성·등록
@@ -113,7 +115,7 @@
 
 - Java 25, Spring Boot 4.2.0, Gradle Kotlin DSL, MySQL 8.4, Lombok.
 - Boot 4는 starter·테스트 어노테이션 패키지가 3.x와 다르다. import 경로는 추측하지 말고 클래스패스에서 확인한다.
-- 스키마는 Flyway 마이그레이션만으로 바꾼다. 모든 환경이 `ddl-auto: validate`이므로 Entity를 추가·변경하면 같은 변경에서 `db/migration`에 마이그레이션을 추가해야 테스트가 통과한다. 규칙은 CONVENTIONS.md 12절.
+- 스키마는 Flyway 마이그레이션만으로 바꾼다. 모든 환경이 `ddl-auto: validate`이므로 Entity를 추가·변경하면 같은 변경에서 `db/migration`의 마이그레이션도 바꿔야 테스트가 통과한다(첫 배포 전에는 `V1__init_schema.sql`을 고치고, 동결 후에는 새 버전 추가). 규칙은 CONVENTIONS.md 12절.
 - DB 테스트는 Testcontainers MySQL을 쓴다. DB가 필요한 테스트에는 `@Import(TestcontainersConfig.class)`를, JPA 슬라이스에는 추가로 `@AutoConfigureTestDatabase(replace = NONE)`를 붙인다. 로컬 개발 DB(compose)는 테스트에 쓰지 않는다.
 - 문서·주석·`@DisplayName`은 한국어, 코드 식별자는 영어.
 - 이름·API·에러 응답·Lombok·로깅·테스트·커밋 규칙은 [CONVENTIONS.md](./CONVENTIONS.md)를 따른다. 작업을 끝내기 전에 `./gradlew spotlessApply check`가, `.md`를 바꿨다면 `npx markdownlint-cli2`도 통과해야 한다.
@@ -124,7 +126,7 @@
 
 ### 모델링
 
-- 새 기능은 먼저 어느 Bounded Context에 속하는지 정한다. 기존 컨텍스트에 맞지 않으면 새 컨텍스트를 만들기 전에 `plan.md`에 이유를 적고 사용자와 합의한다.
+- 새 기능은 먼저 어느 Bounded Context에 속하는지 정한다. 기존 컨텍스트에 맞지 않으면 새 컨텍스트를 만들기 전에 `plan.md`에 이유를 적고 사용자와 합의한다. 이때 ADR 기준(`docs/adr/README.md`)에 해당하는지 함께 판단한다.
 - 용어는 Ubiquitous Language로 통일한다. 같은 개념은 코드·문서·`@DisplayName`에서 같은 이름을 쓴다.
 - 식별자가 의미 있으면 Entity, 값으로만 비교하면 Value Object(`record` 또는 `@Embeddable`, 불변)로 만든다.
 
@@ -134,7 +136,7 @@
 
 | 누가 | 하는 일 |
 |---|---|
-| Aggregate Root (`domain`) | 의도가 드러나는 메서드(`cancel()`, `ship()`, `changeName()`)로 자기 상태를 바꾸고, 그 전에 불변식·상태 전이 규칙을 검사해 어기면 `BusinessException`을 던진다 |
+| Aggregate Root (`domain`) | 의도가 드러나는 메서드(`cancel()`, `ship()`, `changeName()`)로 자기 상태를 바꾸고, 그 전에 불변식·상태 전이 규칙을 검사해 어기면 컨텍스트 예외(`XxxException`)를 던진다 |
 | Application Service (`application`) | `@Transactional` 경계 안에서 조회 → 도메인 메서드 호출. 변경은 dirty checking으로 반영되므로 `save()`는 새 Aggregate에만 부른다 |
 
 - public setter는 두지 않는다. Lombok `@Setter`는 `lombok.config`가, 손으로 쓴 `setXxx()`는 ArchUnit이 막는다. **[자동]**
@@ -152,4 +154,4 @@
 - `@Transactional`은 `application` 계층에만 붙인다.
 - `presentation`은 Entity를 그대로 반환하지 않고 Response DTO로 바꾼다. Controller는 Repository를 직접 호출하지 않는다.
 - 비즈니스 규칙은 `domain`에 둔다. `application`은 흐름 조율(조회 → 도메인 메서드 호출, 새 Aggregate면 저장)과 트랜잭션 경계만 맡는다.
-- 실패는 `BusinessException` + 컨텍스트의 `ErrorCode`로 던진다. HTTP 응답 변환은 `common.web.GlobalExceptionHandler`가 하므로 Controller에서 에러 응답을 직접 만들지 않는다.
+- 실패는 컨텍스트 예외(`XxxException`, `DomainException` 하위) + 그 컨텍스트의 `XxxErrorCode`로 던진다. 컨텍스트에 속하지 않는 실패(미인증·권한 없음 등)는 `CommonException`을 쓴다. HTTP 응답 변환은 `common.web.GlobalExceptionHandler`가 하므로 Controller에서 에러 응답을 직접 만들지 않는다.

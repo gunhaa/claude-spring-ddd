@@ -58,6 +58,12 @@ spring:
         connection:
           provider_disables_autocommit: true
 
+  http:
+    clients:
+      # 외부 HTTP 호출(RestClient)의 연결·읽기 타임아웃. Boot가 주는 RestClient.Builder에 적용된다
+      connect-timeout: ${HTTP_CLIENT_CONNECT_TIMEOUT}
+      read-timeout: ${HTTP_CLIENT_READ_TIMEOUT}
+
 server:
   tomcat:
     accept-count: ${TOMCAT_ACCEPT_COUNT}

@@ -10,5 +10,9 @@ public enum ErrorType {
     FORBIDDEN,
     NOT_FOUND,
     CONFLICT,
-    INTERNAL
+    INTERNAL,
+    /** 외부 서비스가 일시적으로 요청을 받지 못하는 상태(예: 할당량 초과). */
+    UNAVAILABLE,
+    /** 외부 서비스 호출이 실패했거나 응답이 올바르지 않음. */
+    EXTERNAL_FAILURE
 }

@@ -17,6 +17,6 @@ public interface ErrorCode {
 
     ErrorType type();
 
-    /** 상세 메시지를 따로 주지 않았을 때 쓰는 기본 메시지. */
+    /** 응답의 {@code detail}로 나가는 메시지. 클라이언트에 그대로 노출되므로 내부 정보를 넣지 않는다. */
     String message();
 }
