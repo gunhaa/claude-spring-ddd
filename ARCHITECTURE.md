@@ -103,7 +103,7 @@ RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 
 | `application-local.yml` | 로컬 개발: 변수를 `.env.example` → `.env` 순으로 읽음(뒤가 우선, OS 환경변수가 최우선), Actuator 노출 확대, SQL 로그 DEBUG |
 | `src/test/resources/config/application.yml`, `application-test.yml`, `test.env` | 테스트: 테스트 클래스패스에서 기본 프로필을 `test`로 바꾸고, 변수는 `test.env`에서만 읽음(개인 `.env`·작업 디렉터리와 무관). DB 접속은 Testcontainers가 채움 |
 | `application-prod.yml` | 운영(`SPRING_PROFILES_ACTIVE=prod`): 파일을 읽지 않고 `.env.example`의 변수를 모두 배포 환경변수로 받음(빠지면 시작 실패) |
-| `db/migration/` | Flyway 마이그레이션(`V{n}__{설명}.sql`). 앱이 시작할 때 모든 환경에 적용한다. 아직 마이그레이션 없음 |
+| `db/migration/` | Flyway 마이그레이션. 첫 배포 전에는 `V1__init_schema.sql` 하나를 고쳐 가며 쓰고, 첫 배포부터 동결해 `V{n}__{설명}.sql`을 추가한다(CONVENTIONS.md 12절). 앱이 시작할 때 모든 환경에 적용한다. 아직 마이그레이션 없음 |
 | `.github/workflows/ci.yml` | push(main)·PR마다 `./gradlew check` (테스트·ArchUnit·Spotless·Checkstyle, Testcontainers는 러너의 Docker 사용). `.md`·`.markdownlint-cli2.jsonc`만 바뀌면 건너뜀. 실패하면 `build/reports/`를 아티팩트로 올림 |
 | `.github/workflows/markdown.yml`, `.markdownlint-cli2.jsonc` | `.md`가 바뀐 push(main)·PR마다 markdownlint-cli2로 커밋되는 모든 `.md`를 검사. 규칙은 기본값에서 MD013(줄 길이)·MD060(표 정렬)·MD041(첫 줄 H1)을 끄고 `<br>`만 HTML로 허용. 목록은 CONVENTIONS.md 1절 |
 | `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` | PR 양식(개요·계획 링크·주요 변경·검증·리뷰 포인트), 이슈 양식 `bug.yml`(traceId 필수)·`task.yml`. 빈 이슈 금지. `pr-draft`·`issue-report` 스킬이 같은 양식을 채운다 |
@@ -124,7 +124,8 @@ RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 
 | 아키텍처 규칙 (ArchUnit) | `ArchitectureTest` | DDD 계층·컨텍스트 의존, 클래스 위치, 계층별 책임, 일반 코딩 규칙. 테스트 코드는 검사하지 않음 |
 | 에러 모델 단위 | `common.error.DomainExceptionTest`, `CommonExceptionTest` | 생성자별 메시지·cause 규칙(생성자는 code, code+cause 두 개), 상속 관계(`CommonException`은 `DomainException`이 아님), 생성자 접근 제한 |
 | JPA Auditing (JPA 슬라이스) | `common.audit.JpaAuditingTest` | Testcontainers, 고정 시계 사용 |
-| 테스트 전용 테이블 | `src/test/resources/db/migration/R__test_only_tables.sql` | 테스트 전용 Entity의 테이블. 테스트 클래스패스에서만 Flyway가 적용 (repeatable이라 `V{n}` 번호와 겹치지 않음) |
+| 스키마 규칙 | `SchemaConventionTest` | Testcontainers. Flyway 이력 테이블을 뺀 모든 테이블·컬럼에 `COMMENT`, 검사 대상 테이블이 실제로 있는지(빈 스키마 통과 방지) |
+| 테스트 전용 테이블 | `src/test/resources/db/migration/R__test_only_tables.sql` | 테스트 전용 Entity의 테이블(복수형 이름, `COMMENT` 포함). 테스트 클래스패스에서만 Flyway가 적용 (repeatable이라 `V{n}` 번호와 겹치지 않음) |
 | DB 테스트 지원 | `support.TestcontainersConfig` | MySQL 8.4 컨테이너 하나를 모든 테스트 컨텍스트가 공유 (`@ServiceConnection`, 컨텍스트가 닫혀도 멈추지 않음), 시간대는 `test.env`의 `APP_TIME_ZONE`, Docker 필요 |
 | 추적 ID 필터 단위 | `common.web.TraceIdFilterTest` | |
 | 에러 응답 (Web MVC 슬라이스) | `common.web.GlobalExceptionHandlerTest` | 테스트 전용 컨트롤러와 `DomainException` 하위 클래스 사용. 5xx는 cause를 ERROR 로그에 남기고 4xx는 남기지 않음 |

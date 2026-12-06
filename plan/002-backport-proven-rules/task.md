@@ -50,7 +50,8 @@
   > 메모: 2026-12-06 아래 테스트를 먼저 옮겨 Red를 본 뒤 고침(순서 바꿈). `JpaAuditingTest`는 `@Table` 두 줄만 바뀜
 - [x] `SchemaConventionTest`: Flyway 이력 테이블을 뺀 모든 테이블·컬럼에 `COMMENT`
   > 메모: 2026-12-06 3개 모두 Red(테이블·컬럼 COMMENT 없음, 단수형 이름) → `R__` 교체 후 통과, 전체 65/65. "검사 대상 테이블이 있다" 검사는 템플릿의 테스트 테이블 이름을 기대하도록 바꿔, 빈 스키마 통과와 이름 규칙을 함께 막음
-- [ ] 문서: CONVENTIONS 12절(첫 배포 전 `V1` 하나·동결, 이름 규칙, `COMMENT`), `tdd-green` 마이그레이션 지침, AGENTS 저장소 지도, ARCHITECTURE 설정·테스트 절
+- [x] 문서: CONVENTIONS 12절(첫 배포 전 `V1` 하나·동결, 이름 규칙, `COMMENT`), `tdd-green` 마이그레이션 지침, AGENTS 저장소 지도, ARCHITECTURE 설정·테스트 절
+  > 메모: 2026-12-06 예시 이름은 `products`·`order_items`·`uk_products_code`로 일반화, 템플릿엔 V1이 없어 "첫 Entity를 만들 때 만든다"를 더함. `tdd-green`에 복수형·`COMMENT`도 적음. ARCHITECTURE 7·8절(스키마 규칙 행 추가)
 
 ## Phase 5. ADR
 

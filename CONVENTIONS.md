@@ -182,10 +182,15 @@ DTO는 Lombok 대신 `record`를 쓴다.
 ## 12. DB 스키마 (Flyway)
 
 - 스키마는 `src/main/resources/db/migration`의 Flyway 마이그레이션으로만 바꾼다. 모든 환경이 `ddl-auto: validate`라서 Entity와 테이블이 다르면 앱과 테스트가 시작하지 않는다. **[자동]**
-- 파일 이름: `V{n}__{설명}.sql`, 설명은 snake_case 영어 (예: `V1__create_product.sql`, `V2__add_product_price.sql`). 번호는 기존 최대 번호 + 1.
-- **이미 커밋한 마이그레이션은 고치지 않는다.** 바꿀 게 있으면 새 버전을 추가한다. Flyway가 체크섬 불일치로 시작을 막는다.
+- **첫 배포 전에는 `V1__init_schema.sql` 하나만 쓴다.** 첫 Entity를 만들 때 이 파일을 만들고, 그 뒤로 테이블을 추가하거나 바꿀 때도 새 버전을 만들지 않고 `V1`을 고친다. 지켜야 할 운영 데이터가 없으므로 개발 중의 시행착오를 이력으로 남기지 않는다.
+  - `V1`을 고치면 로컬 DB는 체크섬 불일치로 시작하지 않는다. `docker compose down -v`로 볼륨을 지우고 다시 띄운다. 테스트·CI는 Testcontainers가 매번 새 DB를 만들어 영향이 없다.
+- **첫 배포(데이터를 지켜야 하는 DB에 처음 적용)부터 `V1`을 동결한다.** 그 뒤로는 커밋한 마이그레이션을 고치지 않고 새 버전을 추가한다. Flyway가 체크섬 불일치로 시작을 막는다.
+  - 동결 후 파일 이름: `V{n}__{설명}.sql`, 설명은 snake_case 영어 (예: `V2__add_product_price.sql`). 번호는 기존 최대 번호 + 1.
+  - 동결하는 커밋에서 이 절의 "첫 배포 전" 규칙을 지우고 동결 날짜를 적는다.
 - Entity를 추가·변경하는 커밋에 마이그레이션도 함께 넣는다. 테이블·컬럼 이름은 snake_case, 시각 컬럼은 `DATETIME(6)` (`BaseTimeEntity`의 `created_at`·`updated_at` 포함).
-- 테스트 전용 Entity의 테이블은 `src/test/resources/db/migration/R__test_only_tables.sql`에 추가한다. 운영 jar에 들어가지 않는다.
+- 테이블 이름은 **복수형**(`products`, `order_items`)이고 Entity는 `@Table(name = ...)`으로 맞춘다. 제약·인덱스 이름은 `uk_`·`fk_`·`idx_` + 테이블 이름 + 용도(`uk_products_code`).
+- 모든 테이블과 컬럼에 MySQL `COMMENT`를 단다. 무엇을 담는지, 값의 출처·단위·시간대, NULL의 의미를 적는다. SQL 주석(`--`)은 제약을 이렇게 둔 이유처럼 스키마 밖 설명에만 쓴다. **[자동]** `SchemaConventionTest`
+- 테스트 전용 Entity의 테이블은 `src/test/resources/db/migration/R__test_only_tables.sql`에 추가한다. 운영 jar에 들어가지 않는다. 이름·`COMMENT` 규칙은 운영 테이블과 같다(`SchemaConventionTest`가 함께 검사한다).
 - 로컬 DB가 마이그레이션과 어긋나면(예: 예전 `ddl-auto: update`로 만든 테이블) `docker compose down -v`로 볼륨을 지우고 다시 띄운다.
 
 ## 13. 상태 변경과 트랜잭션

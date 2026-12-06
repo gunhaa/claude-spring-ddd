@@ -68,7 +68,7 @@
 ├── src/main/java/com/example/app/
 │   └── common/               # Shared Kernel: 설정(config), 에러 모델(error), 생성·수정 시각 기반 Entity(audit), 에러 응답·추적 ID(web)
 ├── src/main/resources/       # application.yml(공통), application-local.yml, application-prod.yml
-│   └── db/migration/         # Flyway 마이그레이션 V{n}__{설명}.sql (스키마의 유일한 출처)
+│   └── db/migration/         # Flyway 마이그레이션 (스키마의 유일한 출처, 첫 배포 전에는 V1__init_schema.sql 하나)
 ├── .env.example              # 환경 변수 목록·기본값(DB 접속, 시간대, 외부 HTTP 타임아웃, 부하 테스트로 정한 튜닝 값). 개인 값은 .env(커밋 금지)
 ├── src/test/java/com/example/app/
 ├── src/test/resources/       # 테스트 전용 설정: config/application.yml(기본 프로필 test), application-test.yml, test.env(테스트 변수)
