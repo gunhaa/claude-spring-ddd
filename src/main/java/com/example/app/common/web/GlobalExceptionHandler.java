@@ -1,7 +1,8 @@
 package com.example.app.common.web;
 
-import com.example.app.common.error.BusinessException;
 import com.example.app.common.error.CommonErrorCode;
+import com.example.app.common.error.CommonException;
+import com.example.app.common.error.DomainException;
 import com.example.app.common.error.ErrorCode;
 import com.example.app.common.error.ErrorType;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,7 +41,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * }</pre>
  *
  * <ul>
- *   <li>{@link BusinessException}: {@link ErrorCode}의 {@link ErrorType}으로 상태 코드를 정한다.
+ *   <li>{@link DomainException}, {@link CommonException}: {@link ErrorCode}의 {@link ErrorType}으로 상태 코드를 정한다.
  *   <li>입력 검증 실패: 400, {@code INVALID_INPUT}, {@code errors}에 필드별 사유.
  *   <li>Spring MVC 표준 예외(405, 415 등): 상태 코드는 Spring 기본값을 따르고 {@code code}·{@code traceId}만 덧붙인다.
  *   <li>그 밖의 예외: 500, {@code INTERNAL_ERROR}. 내부 메시지는 응답에 노출하지 않고 로그에만 남긴다.
@@ -54,16 +55,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static final String TRACE_ID = "traceId";
     private static final String ERRORS = "errors";
 
-    @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ProblemDetail> handleBusinessException(BusinessException ex, HttpServletRequest request) {
-        ErrorCode errorCode = ex.getErrorCode();
-        HttpStatus status = toHttpStatus(errorCode.type());
-        if (status.is5xxServerError()) {
-            log.error("{}: {}", errorCode.code(), ex.getMessage(), ex);
-        } else {
-            log.warn("{}: {}", errorCode.code(), ex.getMessage());
-        }
-        return problem(status, errorCode.code(), ex.getMessage(), request);
+    @ExceptionHandler(DomainException.class)
+    public ResponseEntity<ProblemDetail> handleDomainException(DomainException ex, HttpServletRequest request) {
+        return handleErrorCode(ex.getErrorCode(), ex, request);
+    }
+
+    @ExceptionHandler(CommonException.class)
+    public ResponseEntity<ProblemDetail> handleCommonException(CommonException ex, HttpServletRequest request) {
+        return handleErrorCode(ex.getErrorCode(), ex, request);
     }
 
     @ExceptionHandler(Exception.class)
@@ -120,6 +119,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return response;
     }
 
+    private static ResponseEntity<ProblemDetail> handleErrorCode(
+            ErrorCode errorCode, Exception ex, HttpServletRequest request) {
+        HttpStatus status = toHttpStatus(errorCode.type());
+        if (status.is5xxServerError()) {
+            log.error("{}: {}", errorCode.code(), ex.getMessage(), ex);
+        } else {
+            log.warn("{}: {}", errorCode.code(), ex.getMessage());
+        }
+        return problem(status, errorCode.code(), ex.getMessage(), request);
+    }
+
     private static ResponseEntity<ProblemDetail> problem(
             HttpStatus status, String code, String detail, HttpServletRequest request) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
@@ -169,6 +179,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
             case INTERNAL -> HttpStatus.INTERNAL_SERVER_ERROR;
+            case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
+            case EXTERNAL_FAILURE -> HttpStatus.BAD_GATEWAY;
         };
     }
 }

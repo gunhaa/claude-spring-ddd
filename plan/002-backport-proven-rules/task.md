@@ -11,7 +11,8 @@
   > 메모: 2026-12-06 `DomainExceptionTest` 3개(컴파일 실패로 Red 확인) → 통과. 테스트의 `TEST_FAILURE`는 `ErrorType` 확장 전이라 `INTERNAL`로 둠. 리드가 직접 이식
 - [x] `CommonException` + `CommonErrorCode`에 `UNAUTHENTICATED`·`FORBIDDEN`: `CommonExceptionTest`, `CommonException`은 `DomainException`이 아니다
   > 메모: 2026-12-06 `CommonExceptionTest` 5개 통과. 원본에 없던 "미인증·권한 없음 코드의 `ErrorType`" 테스트를 추가해 Red 확인(템플릿엔 이 코드를 쓰는 보안 테스트가 없음)
-- [ ] `ErrorType`에 `UNAVAILABLE`(503)·`EXTERNAL_FAILURE`(502), `GlobalExceptionHandler`가 두 예외를 처리. `BusinessException`·`BusinessExceptionTest` 삭제, `GlobalExceptionHandlerTest` 갱신
+- [x] `ErrorType`에 `UNAVAILABLE`(503)·`EXTERNAL_FAILURE`(502), `GlobalExceptionHandler`가 두 예외를 처리. `BusinessException`·`BusinessExceptionTest` 삭제, `GlobalExceptionHandlerTest` 갱신
+  > 메모: 2026-12-06 `GlobalExceptionHandlerTest` 21개(컴파일 실패로 Red 확인) → 통과, 전체 59/59. 원본에 없던 5xx cause ERROR 로그·4xx cause 미기록 테스트 추가, 5xx 로그에서 cause를 빼는 변이로 실패함을 확인. Security 자동 구성 제외는 템플릿에 Security가 없어 뺌
 - [ ] 문서: CONVENTIONS 7절(컨텍스트 예외 규칙)·13절 예시, AGENTS 6절, ARCHITECTURE 3.1·6.1·8절
 
 ## Phase 2. RestClient

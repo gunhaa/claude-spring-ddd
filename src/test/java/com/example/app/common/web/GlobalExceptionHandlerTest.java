@@ -11,7 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.app.common.error.BusinessException;
+import com.example.app.common.error.CommonErrorCode;
+import com.example.app.common.error.CommonException;
+import com.example.app.common.error.DomainException;
 import com.example.app.common.error.ErrorCode;
 import com.example.app.common.error.ErrorType;
 import jakarta.validation.Valid;
@@ -44,12 +46,14 @@ import org.springframework.web.bind.annotation.RestController;
 @ExtendWith(OutputCaptureExtension.class)
 class GlobalExceptionHandlerTest {
 
+    private static final String CAUSE_MESSAGE = "외부 호출 원인 예외";
+
     @Autowired
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("BusinessException은 오류 코드의 종류에 맞는 상태 코드와 Problem Details로 응답한다")
-    void businessException_respondsWithProblemDetail() throws Exception {
+    @DisplayName("DomainException은 오류 코드의 종류에 맞는 상태 코드와 Problem Details로 응답한다")
+    void domainException_respondsWithProblemDetail() throws Exception {
         mockMvc.perform(get("/test/business").header(TraceIdFilter.HEADER_NAME, "trace-1"))
                 .andExpect(status().isConflict())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
@@ -59,6 +63,37 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.instance").value("/test/business"))
                 .andExpect(jsonPath("$.code").value("SAMPLE_DUPLICATED"))
                 .andExpect(jsonPath("$.traceId").value("trace-1"));
+    }
+
+    @Test
+    @DisplayName("5xx DomainException은 원인 예외를 응답에 넣지 않고 ERROR 로그에 남긴다")
+    void serverErrorDomainException_logsCauseButHidesItFromResponse(CapturedOutput output) throws Exception {
+        mockMvc.perform(get("/test/cause/EXTERNAL_FAILURE"))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.detail").value("EXTERNAL_FAILURE 샘플 오류입니다."));
+
+        assertThat(output.getOut()).contains("SAMPLE_EXTERNAL_FAILURE", CAUSE_MESSAGE);
+    }
+
+    @Test
+    @DisplayName("4xx DomainException은 원인 예외를 로그에 남기지 않는다")
+    void clientErrorDomainException_doesNotLogCause(CapturedOutput output) throws Exception {
+        mockMvc.perform(get("/test/cause/NOT_FOUND")).andExpect(status().isNotFound());
+
+        assertThat(output.getOut()).contains("SAMPLE_NOT_FOUND").doesNotContain(CAUSE_MESSAGE);
+    }
+
+    @Test
+    @DisplayName("CommonException은 공통 오류 코드의 종류에 맞는 상태 코드와 Problem Details로 응답한다")
+    void commonException_respondsWithProblemDetail() throws Exception {
+        mockMvc.perform(get("/test/common").header(TraceIdFilter.HEADER_NAME, "trace-2"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.detail").value(CommonErrorCode.FORBIDDEN.message()))
+                .andExpect(jsonPath("$.instance").value("/test/common"))
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"))
+                .andExpect(jsonPath("$.traceId").value("trace-2"));
     }
 
     @Test
@@ -123,8 +158,8 @@ class GlobalExceptionHandlerTest {
 
     @ParameterizedTest(name = "{0}")
     @EnumSource(ErrorType.class)
-    @DisplayName("BusinessException은 ErrorType마다 정해진 상태 코드와 ErrorCode의 code·메시지로 응답한다")
-    void businessException_eachErrorType_respondsWithMappedStatus(ErrorType type) throws Exception {
+    @DisplayName("DomainException은 ErrorType마다 정해진 상태 코드와 ErrorCode의 code·메시지로 응답한다")
+    void domainException_eachErrorType_respondsWithMappedStatus(ErrorType type) throws Exception {
         // given
         TypedErrorCode errorCode = new TypedErrorCode(type);
         int expectedStatus = expectedStatus(type).value();
@@ -159,8 +194,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("BusinessException 에러 응답에도 X-Request-Id 헤더가 있고 본문 traceId와 같다")
-    void businessException_respondsWithRequestIdHeaderEqualToTraceId() throws Exception {
+    @DisplayName("DomainException 에러 응답에도 X-Request-Id 헤더가 있고 본문 traceId와 같다")
+    void domainException_respondsWithRequestIdHeaderEqualToTraceId() throws Exception {
         // given / when
         MvcResult result = mockMvc.perform(get("/test/business")).andReturn();
 
@@ -193,6 +228,8 @@ class GlobalExceptionHandlerTest {
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
             case INTERNAL -> HttpStatus.INTERNAL_SERVER_ERROR;
+            case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
+            case EXTERNAL_FAILURE -> HttpStatus.BAD_GATEWAY;
         };
     }
 
@@ -237,6 +274,18 @@ class GlobalExceptionHandlerTest {
         }
     }
 
+    /** 테스트에서만 쓰는 DomainException 하위 클래스. */
+    static final class TestDomainException extends DomainException {
+
+        TestDomainException(ErrorCode errorCode) {
+            super(errorCode);
+        }
+
+        TestDomainException(ErrorCode errorCode, Throwable cause) {
+            super(errorCode, cause);
+        }
+    }
+
     record SampleRequest(@NotBlank String name, @Email String email) {}
 
     @RestController
@@ -244,12 +293,22 @@ class GlobalExceptionHandlerTest {
 
         @GetMapping("/test/business")
         void business() {
-            throw new BusinessException(TestErrorCode.SAMPLE_DUPLICATED);
+            throw new TestDomainException(TestErrorCode.SAMPLE_DUPLICATED);
         }
 
         @GetMapping("/test/business/{type}")
         void businessOfType(@PathVariable ErrorType type) {
-            throw new BusinessException(new TypedErrorCode(type));
+            throw new TestDomainException(new TypedErrorCode(type));
+        }
+
+        @GetMapping("/test/cause/{type}")
+        void cause(@PathVariable ErrorType type) {
+            throw new TestDomainException(new TypedErrorCode(type), new IllegalStateException(CAUSE_MESSAGE));
+        }
+
+        @GetMapping("/test/common")
+        void common() {
+            throw new CommonException(CommonErrorCode.FORBIDDEN);
         }
 
         @PostMapping("/test/body")
