@@ -26,7 +26,8 @@
   > 메모: 2026-12-06 `AppApplicationTests.httpClientSettings_useConfiguredTimeouts` 추가. 의존성 전 컴파일 실패, 의존성만 넣었을 때 `expected: 3S but was: null`로 Red 2단계 확인 → 설정 후 전체 60/60
 - [x] import-control: `infrastructure`에서 `org.springframework.web.client` 허용(disallow보다 먼저), CONVENTIONS 1절 표 갱신
   > 메모: 2026-12-06 임시 fixture(`sample.infrastructure`)로 `RestClient` import가 막히는 Red 확인 → 허용 후 통과, `web.bind` import는 여전히 막힘을 확인하고 fixture 삭제(템플릿 001의 도구 설정 검증 방식). ArchUnit에는 짝을 맞출 규칙 없음
-- [ ] 문서: CONVENTIONS에 외부 API 호출 규칙(`RestClient.Builder` 주입·`baseUrl`, 예외 변환과 cause 보존, 트랜잭션 밖 호출, `@RestClientTest` + `MockRestServiceServer`), ARCHITECTURE 설정 절
+- [x] 문서: CONVENTIONS에 외부 API 호출 규칙(`RestClient.Builder` 주입·`baseUrl`, 예외 변환과 cause 보존, 트랜잭션 밖 호출, `@RestClientTest` + `MockRestServiceServer`), ARCHITECTURE 설정 절
+  > 메모: 2026-12-06 CONVENTIONS 14절 신설(절 번호를 밀지 않으려고 끝에 둠)·7절 한 줄, ARCHITECTURE 3.3·7·8절, AGENTS·README 요약. 예시 코드(`StockApiReader`·테스트)는 임시 `product` fixture로 컴파일·`@RestClientTest` 2/2·Checkstyle·ArchUnit 17개 통과를 확인한 뒤 그대로 옮기고 fixture 삭제
 
 ## Phase 3. 계층 규칙 (ArchUnit)
 

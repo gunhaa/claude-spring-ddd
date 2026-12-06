@@ -62,7 +62,7 @@ presentation ──→ application ──→ domain ←── infrastructure
 |---|---|---|
 | `domain` | 순수 단위 테스트 | 없음 |
 | `application` | 단위 테스트 (Repository는 가짜 구현) | 없음 |
-| `infrastructure` | JPA 슬라이스 (`@AutoConfigureTestDatabase(replace = NONE)` + `@Import(TestcontainersConfig.class)`, Auditing이 필요하면 `JpaAuditingConfig`도 `@Import`). Flyway 마이그레이션으로 만든 스키마를 `validate`로 검증한다 | 일부 |
+| `infrastructure` | JPA 슬라이스 (`@AutoConfigureTestDatabase(replace = NONE)` + `@Import(TestcontainersConfig.class)`, Auditing이 필요하면 `JpaAuditingConfig`도 `@Import`). Flyway 마이그레이션으로 만든 스키마를 `validate`로 검증한다. 외부 API 클라이언트는 `@RestClientTest` + `MockRestServiceServer` | 일부 |
 | `presentation` | Web MVC 슬라이스 (application 서비스는 mock) | 일부 |
 
 ## 4. Context Map
@@ -98,8 +98,8 @@ RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 
 
 | 파일 | 내용 |
 |---|---|
-| `.env.example` | 환경 변수 목록과 기본값. DB 접속(`DB_*`), 애플리케이션 시간대(`APP_TIME_ZONE`), 기준 부하 테스트(DB가 병목인 로컬 클러스터)로 SLO에 맞춘 튜닝 값(`TOMCAT_*`, `DB_POOL_*`, `DB_*_TIMEOUT`, `JPA_DEFAULT_BATCH_FETCH_SIZE`). yml에는 숫자 대신 이 변수를 쓴다 |
-| `application.yml` | 공통: 기본 프로필 `local`, Hikari(auto-commit off, MySQL 드라이버 최적화 옵션, 드라이버 시간대 `connectionTimeZone` = `APP_TIME_ZONE`), JPA(`ddl-auto: validate`, `open-in-view: false`, 배치 fetch·쓰기 배치, IN 절 패딩, 컬렉션 fetch join 페이징 금지), Tomcat, Actuator(`health`만 노출), 콘솔 로그 ECS JSON(`trace.id` 포함), 애플리케이션 시간대 `app.time-zone` |
+| `.env.example` | 환경 변수 목록과 기본값. DB 접속(`DB_*`), 애플리케이션 시간대(`APP_TIME_ZONE`), 외부 HTTP 클라이언트 타임아웃(`HTTP_CLIENT_*`, ms), 기준 부하 테스트(DB가 병목인 로컬 클러스터)로 SLO에 맞춘 튜닝 값(`TOMCAT_*`, `DB_POOL_*`, `DB_*_TIMEOUT`, `JPA_DEFAULT_BATCH_FETCH_SIZE`). yml에는 숫자 대신 이 변수를 쓴다 |
+| `application.yml` | 공통: 기본 프로필 `local`, Hikari(auto-commit off, MySQL 드라이버 최적화 옵션, 드라이버 시간대 `connectionTimeZone` = `APP_TIME_ZONE`), JPA(`ddl-auto: validate`, `open-in-view: false`, 배치 fetch·쓰기 배치, IN 절 패딩, 컬렉션 fetch join 페이징 금지), Tomcat, Actuator(`health`만 노출), 외부 HTTP 클라이언트 연결·읽기 타임아웃(`spring.http.clients`, Boot의 `RestClient.Builder`에 적용), 콘솔 로그 ECS JSON(`trace.id` 포함), 애플리케이션 시간대 `app.time-zone` |
 | `application-local.yml` | 로컬 개발: 변수를 `.env.example` → `.env` 순으로 읽음(뒤가 우선, OS 환경변수가 최우선), Actuator 노출 확대, SQL 로그 DEBUG |
 | `src/test/resources/config/application.yml`, `application-test.yml`, `test.env` | 테스트: 테스트 클래스패스에서 기본 프로필을 `test`로 바꾸고, 변수는 `test.env`에서만 읽음(개인 `.env`·작업 디렉터리와 무관). DB 접속은 Testcontainers가 채움 |
 | `application-prod.yml` | 운영(`SPRING_PROFILES_ACTIVE=prod`): 파일을 읽지 않고 `.env.example`의 변수를 모두 배포 환경변수로 받음(빠지면 시작 실패) |
@@ -119,7 +119,7 @@ RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 
 
 | 종류 | 위치 | 비고 |
 |---|---|---|
-| 컨텍스트 로드, ECS 로그 형식, test 프로필 분리 | `AppApplicationTests` | Testcontainers |
+| 컨텍스트 로드, ECS 로그 형식, test 프로필 분리, `HttpClientSettings`에 `HTTP_CLIENT_*` 타임아웃 | `AppApplicationTests` | Testcontainers |
 | `Clock` 시간대 설정 | `common.config.ClockConfigTest` | `ApplicationContextRunner`, Docker 불필요 |
 | 아키텍처 규칙 (ArchUnit) | `ArchitectureTest` | DDD 계층·컨텍스트 의존, 클래스 위치, 계층별 책임, 일반 코딩 규칙. 테스트 코드는 검사하지 않음 |
 | 에러 모델 단위 | `common.error.DomainExceptionTest`, `CommonExceptionTest` | 생성자별 메시지·cause 규칙(생성자는 code, code+cause 두 개), 상속 관계(`CommonException`은 `DomainException`이 아님), 생성자 접근 제한 |

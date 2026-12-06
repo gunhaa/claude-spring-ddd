@@ -127,6 +127,7 @@ DTO는 Lombok 대신 `record`를 쓴다.
 - `@DisplayName`: 기대 동작을 한국어 문장으로 적는다.
 - 본문은 given / when / then 순서로 빈 줄을 두어 나눈다.
 - 계층별 테스트 종류는 [ARCHITECTURE.md 3.3절](./ARCHITECTURE.md#33-계층별-테스트)을 따른다.
+- 외부 API 클라이언트는 `@RestClientTest` + `MockRestServiceServer`로 테스트한다(14절).
 
 ## 8. 커밋
 
@@ -219,3 +220,66 @@ public class OrderService {
 - `save()`는 새 Aggregate를 저장할 때만 부른다. 조회한 Aggregate의 변경은 트랜잭션이 끝날 때 반영된다.
 - 상태 전이 규칙은 `domain` 단위 테스트(Spring 없음)로 검증하고, Service 테스트는 조회·호출 흐름만 검증한다.
 - 금지: domain의 public `setXxx()` **[자동]**, Service에서 상태를 읽고 `if`로 전이를 판단하는 코드.
+
+## 14. 외부 API 호출
+
+- 외부 API 클라이언트는 `infrastructure`에 두고 `domain` 인터페이스를 구현한다. `domain`·`application`은 HTTP를 모른다.
+- `RestClient`는 Boot가 주는 `RestClient.Builder`를 생성자로 받아 `baseUrl(...)`로 만든다. 이 빌더에 `spring.http.clients`의 연결·읽기 타임아웃(`HTTP_CLIENT_*`)이 적용되어 있다. `RestClient.create()`나 `new RestTemplate()`으로 직접 만들면 타임아웃이 빠진다.
+- 호출 실패는 그 컨텍스트의 예외로 바꾸고 원인을 넘긴다. `RestClientException`은 4xx·5xx 응답(`RestClientResponseException`)과 연결·타임아웃 실패를 모두 포함한다. 응답 상태로 구분해야 하면 `RestClientResponseException`을 먼저 잡아 `ErrorCode`를 고른다.
+- 외부 호출은 트랜잭션 밖에서 한다. 응답을 기다리는 동안 DB 커넥션을 잡지 않도록, Application Service는 외부 호출을 먼저 하고 저장만 `@Transactional` 메서드에서 한다.
+
+```java
+@Component
+public class StockApiReader implements StockReader { // StockReader는 product.domain의 인터페이스
+
+    static final String BASE_URL = "https://stock.example.com";
+
+    private final RestClient restClient;
+
+    public StockApiReader(RestClient.Builder restClientBuilder) { // 타임아웃이 적용된 Boot의 빌더
+        this.restClient = restClientBuilder.baseUrl(BASE_URL).build();
+    }
+
+    @Override
+    public int readStock(long productId) {
+        try {
+            StockResponse response = restClient
+                    .get()
+                    .uri("/stocks/{productId}", productId)
+                    .retrieve()
+                    .body(StockResponse.class);
+            return response.quantity();
+        } catch (RestClientException e) { // 4xx·5xx 응답과 연결·타임아웃 실패를 모두 포함
+            throw new ProductException(ProductErrorCode.STOCK_API_ERROR, e); // STOCK_API_ERROR는 EXTERNAL_FAILURE(502)
+        }
+    }
+
+    record StockResponse(int quantity) {}
+}
+```
+
+- 테스트는 `@RestClientTest(구현 클래스)` 슬라이스에서 `MockRestServiceServer`로 응답을 흉내 낸다. 실제 외부 서비스에 접속하지 않는다.
+
+```java
+@RestClientTest(StockApiReader.class)
+class StockApiReaderTest {
+
+    @Autowired
+    private StockApiReader reader;
+
+    @Autowired
+    private MockRestServiceServer server;
+
+    @Test
+    @DisplayName("재고 API가 실패하면 원인을 보존한 컨텍스트 예외로 바꾼다")
+    void readStock_whenServerError_throwsProductException() {
+        // given
+        server.expect(requestTo(StockApiReader.BASE_URL + "/stocks/1")).andRespond(withServerError());
+
+        // when, then
+        assertThatThrownBy(() -> reader.readStock(1L))
+                .isInstanceOf(ProductException.class)
+                .hasCauseInstanceOf(RestClientResponseException.class);
+    }
+}
+```
