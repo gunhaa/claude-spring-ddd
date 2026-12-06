@@ -35,7 +35,8 @@
 
 완료 기준: 두 규칙이 `ArchitectureTest`에 있고, 위반 예시를 넣으면 실패함을 확인했다
 
-- [ ] `SPRING_DATA_REPOSITORIES_EXPOSE_ONLY_DOMAIN_METHODS` + CONVENTIONS의 Repository 규칙(`Repository<T, ID>` + domain 인터페이스, 메서드 이름은 Spring Data 규칙)
+- [x] `SPRING_DATA_REPOSITORIES_EXPOSE_ONLY_DOMAIN_METHODS` + CONVENTIONS의 Repository 규칙(`Repository<T, ID>` + domain 인터페이스, 메서드 이름은 Spring Data 규칙)
+  > 메모: 2026-12-06 임시 `sample` fixture로 확인: 규칙 없을 때 `JpaRepository` 상속도 17/17 통과(빈틈) → 규칙 추가 후 이 규칙만 실패 → `Repository<T, ID>` + domain 인터페이스로 바꾸면 18/18 통과. fixture 삭제. CONVENTIONS 2절에 규칙과 `ProductRepository` 예시, ARCHITECTURE 3.2 ArchUnit 검사 목록 갱신
 - [ ] `WEB_COMMONS_ONLY_IN_PRESENTATION`
 
 ## Phase 4. DB 규칙

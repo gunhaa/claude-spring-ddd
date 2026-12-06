@@ -42,6 +42,19 @@
 
 - 약어도 단어처럼 쓴다: `HttpClient`, `userId` (`HTTPClient`, `userID` 아님). **[자동]**
 - 상태 변경 메서드는 의도를 이름에 드러낸다: `changeName()`, `cancel()` (`setName()`, `update()` 아님).
+- Repository는 domain 인터페이스에 쓰는 메서드만 추상 시그니처로 선언하고(default 구현 없음), infrastructure의 `JpaXxxRepository`는 `JpaRepository`가 아니라 `Repository<T, ID>`와 domain 인터페이스를 함께 상속한다. 구현은 Spring Data가 만든다: `save`·`findById`·`delete`처럼 기본 구현과 시그니처가 같은 메서드는 `SimpleJpaRepository`로, 나머지는 메서드 이름을 해석한 쿼리로 연결된다. 그래서 domain 메서드 이름은 Spring Data 규칙을 따른다. 규칙 밖의 이름이 필요해지면 `JpaXxxRepository`에 default 메서드로 위임하거나 어댑터 클래스를 둔다. **[자동]** `ArchitectureTest`
+
+  ```java
+  // domain: 쓰는 메서드만 선언한다. deleteAll·findAll 같은 메서드는 노출되지 않는다
+  public interface ProductRepository {
+      Product save(Product product);
+      Optional<Product> findById(Long id);
+      Optional<Product> findByCode(ProductCode code);  // 이름 해석 쿼리
+  }
+
+  // infrastructure
+  public interface JpaProductRepository extends Repository<Product, Long>, ProductRepository {}
+  ```
 
 ## 3. API
 

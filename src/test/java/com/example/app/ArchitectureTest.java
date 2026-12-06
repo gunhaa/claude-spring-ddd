@@ -143,6 +143,18 @@ class ArchitectureTest {
     // ===== 계층별 책임 =====
 
     @ArchTest
+    static final ArchRule SPRING_DATA_REPOSITORIES_EXPOSE_ONLY_DOMAIN_METHODS = noClasses()
+            .that()
+            .areAssignableTo("org.springframework.data.repository.Repository")
+            .and()
+            .areInterfaces()
+            .should()
+            .beAssignableTo("org.springframework.data.repository.CrudRepository")
+            .orShould()
+            .beAssignableTo("org.springframework.data.repository.PagingAndSortingRepository")
+            .as("Spring Data Repository는 JpaRepository 대신 Repository<T, ID>를 상속한다 (domain에 선언한 메서드만 노출)");
+
+    @ArchTest
     static final ArchRule TRANSACTIONAL_CLASSES_ONLY_IN_APPLICATION = noClasses()
             .that()
             .resideOutsideOfPackage(APPLICATION)
