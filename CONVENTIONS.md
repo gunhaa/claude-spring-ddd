@@ -21,7 +21,7 @@
 
 | 분류 | 규칙 |
 |---|---|
-| 계층 의존 | `domain` → 다른 계층·Spring·`jakarta.servlet`·`jakarta.transaction` 금지 (JPA 매핑만 허용)<br>`application` → `infrastructure`·`presentation`·`org.springframework.web`·`org.springframework.http` 금지<br>`infrastructure` → `presentation`·웹·`@Transactional` 금지<br>`presentation` → `infrastructure`·`*Repository`·Spring Data·`@Transactional` 금지<br>`domain`·`application` → `common.config` 금지<br>`common.error` → Spring·웹 금지 |
+| 계층 의존 | `domain` → 다른 계층·Spring·`jakarta.servlet`·`jakarta.transaction` 금지 (JPA 매핑만 허용)<br>`application` → `infrastructure`·`presentation`·`org.springframework.web`·`org.springframework.http` 금지<br>`infrastructure` → `presentation`·웹(`org.springframework.web`, 단 외부 API용 `web.client`는 허용)·`@Transactional` 금지<br>`presentation` → `infrastructure`·`*Repository`·Spring Data·`@Transactional` 금지<br>`domain`·`application` → `common.config` 금지<br>`common.error` → Spring·웹 금지 |
 | 금지 API | JUnit 4(`org.junit.Test` 등) → JUnit 5 / `javax.persistence`·`javax.validation`·`javax.servlet` → `jakarta.*` / `java.util.Date`·`Calendar`·`SimpleDateFormat` → `java.time` / `jakarta.transaction.Transactional` → Spring `@Transactional` / `System.out`·`System.err`·`printStackTrace()` → 로거 / 필드 주입 `@Autowired` → 생성자 주입 (테스트는 허용) / `new Boolean()` 등 래퍼 생성자 |
 | 이름 | 패키지 소문자, 클래스 `PascalCase`, 메서드·변수 `camelCase` (테스트 메서드는 `_` 허용), 상수 `UPPER_SNAKE_CASE`, 약어도 단어처럼 (`HttpClient`) |
 | 클래스 설계 | public 필드 금지, 유틸리티 클래스는 private 생성자, 예외 클래스 필드는 `final`, 상수 전용 인터페이스 금지, 오버로드 메서드는 붙여서 선언, 불필요한 기본값 초기화(`= null`, `= 0`) 금지 |

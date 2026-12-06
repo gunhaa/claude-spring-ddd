@@ -24,7 +24,8 @@
 
 - [x] 의존성(`spring-boot-starter-restclient`, `-test`)과 `spring.http.clients` ← `HTTP_CLIENT_*`(`.env.example`, `test.env`): `AppApplicationTests`에 타임아웃 바인딩 테스트
   > 메모: 2026-12-06 `AppApplicationTests.httpClientSettings_useConfiguredTimeouts` 추가. 의존성 전 컴파일 실패, 의존성만 넣었을 때 `expected: 3S but was: null`로 Red 2단계 확인 → 설정 후 전체 60/60
-- [ ] import-control: `infrastructure`에서 `org.springframework.web.client` 허용(disallow보다 먼저), CONVENTIONS 1절 표 갱신
+- [x] import-control: `infrastructure`에서 `org.springframework.web.client` 허용(disallow보다 먼저), CONVENTIONS 1절 표 갱신
+  > 메모: 2026-12-06 임시 fixture(`sample.infrastructure`)로 `RestClient` import가 막히는 Red 확인 → 허용 후 통과, `web.bind` import는 여전히 막힘을 확인하고 fixture 삭제(템플릿 001의 도구 설정 검증 방식). ArchUnit에는 짝을 맞출 규칙 없음
 - [ ] 문서: CONVENTIONS에 외부 API 호출 규칙(`RestClient.Builder` 주입·`baseUrl`, 예외 변환과 cause 보존, 트랜잭션 밖 호출, `@RestClientTest` + `MockRestServiceServer`), ARCHITECTURE 설정 절
 
 ## Phase 3. 계층 규칙 (ArchUnit)
