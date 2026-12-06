@@ -119,7 +119,7 @@ class JpaAuditingTest {
     }
 
     @Entity
-    @Table(name = "test_time_audited_entity")
+    @Table(name = "test_time_audited_entities")
     @NoArgsConstructor(access = AccessLevel.PROTECTED)
     static class TimeAuditedEntity extends BaseTimeEntity {
 
@@ -139,7 +139,7 @@ class JpaAuditingTest {
     }
 
     @Entity
-    @Table(name = "test_created_time_audited_entity")
+    @Table(name = "test_created_time_audited_entities")
     @NoArgsConstructor(access = AccessLevel.PROTECTED)
     static class CreatedTimeAuditedEntity extends BaseCreatedTimeEntity {
 

@@ -46,8 +46,10 @@
 
 완료 기준: 테스트 전용 테이블이 복수형·`COMMENT` 규칙을 지키고, `SchemaConventionTest`가 테이블·컬럼 `COMMENT` 누락을 잡는다
 
-- [ ] `R__test_only_tables.sql`을 복수형 이름과 `COMMENT`로 바꾸고 테스트 Entity의 `@Table` 맞춤
-- [ ] `SchemaConventionTest`: Flyway 이력 테이블을 뺀 모든 테이블·컬럼에 `COMMENT`
+- [x] `R__test_only_tables.sql`을 복수형 이름과 `COMMENT`로 바꾸고 테스트 Entity의 `@Table` 맞춤
+  > 메모: 2026-12-06 아래 테스트를 먼저 옮겨 Red를 본 뒤 고침(순서 바꿈). `JpaAuditingTest`는 `@Table` 두 줄만 바뀜
+- [x] `SchemaConventionTest`: Flyway 이력 테이블을 뺀 모든 테이블·컬럼에 `COMMENT`
+  > 메모: 2026-12-06 3개 모두 Red(테이블·컬럼 COMMENT 없음, 단수형 이름) → `R__` 교체 후 통과, 전체 65/65. "검사 대상 테이블이 있다" 검사는 템플릿의 테스트 테이블 이름을 기대하도록 바꿔, 빈 스키마 통과와 이름 규칙을 함께 막음
 - [ ] 문서: CONVENTIONS 12절(첫 배포 전 `V1` 하나·동결, 이름 규칙, `COMMENT`), `tdd-green` 마이그레이션 지침, AGENTS 저장소 지도, ARCHITECTURE 설정·테스트 절
 
 ## Phase 5. ADR
