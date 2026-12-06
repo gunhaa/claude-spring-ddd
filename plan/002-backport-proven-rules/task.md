@@ -1,0 +1,49 @@
+# 002. 실사용에서 검증된 규칙 반영 — task
+
+> [plan.md](./plan.md)를 실행 단위 작업으로 쪼개 진행 상태를 관리한다.
+> 표기: `[ ]` 할 일 · `[~]` 진행 중 · `[x]` 완료 · `[-]` 취소(이유 기재)
+
+## Phase 1. 예외 구조
+
+완료 기준: `BusinessException`이 없고, 컨텍스트 예외(테스트 전용 하위 클래스)와 `CommonException`이 `GlobalExceptionHandler`에서 `ErrorType`대로 응답하며, 5xx는 cause와 함께 로그에 남는다
+
+- [ ] `DomainException`(abstract, `(code)`·`(code, cause)`): 메시지는 `ErrorCode.message()`, cause 보존. `DomainExceptionTest`(테스트 전용 하위 클래스)
+- [ ] `CommonException` + `CommonErrorCode`에 `UNAUTHENTICATED`·`FORBIDDEN`: `CommonExceptionTest`, `CommonException`은 `DomainException`이 아니다
+- [ ] `ErrorType`에 `UNAVAILABLE`(503)·`EXTERNAL_FAILURE`(502), `GlobalExceptionHandler`가 두 예외를 처리. `BusinessException`·`BusinessExceptionTest` 삭제, `GlobalExceptionHandlerTest` 갱신
+- [ ] 문서: CONVENTIONS 7절(컨텍스트 예외 규칙)·13절 예시, AGENTS 6절, ARCHITECTURE 3.1·6.1·8절
+
+## Phase 2. RestClient
+
+완료 기준: 앱의 `HttpClientSettings`에 `HTTP_CLIENT_*` 타임아웃이 들어가고, `infrastructure`가 `web.client`를 import해도 Checkstyle을 통과하며, CONVENTIONS만 보고 외부 API 클라이언트를 만들 수 있다
+
+- [ ] 의존성(`spring-boot-starter-restclient`, `-test`)과 `spring.http.clients` ← `HTTP_CLIENT_*`(`.env.example`, `test.env`): `AppApplicationTests`에 타임아웃 바인딩 테스트
+- [ ] import-control: `infrastructure`에서 `org.springframework.web.client` 허용(disallow보다 먼저), CONVENTIONS 1절 표 갱신
+- [ ] 문서: CONVENTIONS에 외부 API 호출 규칙(`RestClient.Builder` 주입·`baseUrl`, 예외 변환과 cause 보존, 트랜잭션 밖 호출, `@RestClientTest` + `MockRestServiceServer`), ARCHITECTURE 설정 절
+
+## Phase 3. 계층 규칙 (ArchUnit)
+
+완료 기준: 두 규칙이 `ArchitectureTest`에 있고, 위반 예시를 넣으면 실패함을 확인했다
+
+- [ ] `SPRING_DATA_REPOSITORIES_EXPOSE_ONLY_DOMAIN_METHODS` + CONVENTIONS의 Repository 규칙(`Repository<T, ID>` + domain 인터페이스, 메서드 이름은 Spring Data 규칙)
+- [ ] `WEB_COMMONS_ONLY_IN_PRESENTATION`
+
+## Phase 4. DB 규칙
+
+완료 기준: 테스트 전용 테이블이 복수형·`COMMENT` 규칙을 지키고, `SchemaConventionTest`가 테이블·컬럼 `COMMENT` 누락을 잡는다
+
+- [ ] `R__test_only_tables.sql`을 복수형 이름과 `COMMENT`로 바꾸고 테스트 Entity의 `@Table` 맞춤
+- [ ] `SchemaConventionTest`: Flyway 이력 테이블을 뺀 모든 테이블·컬럼에 `COMMENT`
+- [ ] 문서: CONVENTIONS 12절(첫 배포 전 `V1` 하나·동결, 이름 규칙, `COMMENT`), `tdd-green` 마이그레이션 지침, AGENTS 저장소 지도, ARCHITECTURE 설정·테스트 절
+
+## Phase 5. ADR
+
+완료 기준: `docs/adr/README.md`만 읽어도 언제·어떻게 쓰는지 알 수 있고, 계획 흐름의 각 단계가 그 문서를 가리킨다
+
+- [ ] `docs/adr/README.md`(목록 비움), `.claude/skills/plan-task/templates/adr.md`
+- [ ] `plan-task` SKILL.md·`templates/plan.md`, `tdd-agent-teams`, `pr-draft`(ADR 줄만), AGENTS(작업 흐름·상황 표·2절·지도·6절)
+
+## Phase 6. 최종 검증
+
+완료 기준: `./gradlew check`·`npx markdownlint-cli2` 통과, `ArchitectureTest` 실행 확인
+
+- [ ] 최종 검증과 결과 기록
