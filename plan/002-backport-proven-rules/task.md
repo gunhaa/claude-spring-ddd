@@ -13,7 +13,8 @@
   > 메모: 2026-12-06 `CommonExceptionTest` 5개 통과. 원본에 없던 "미인증·권한 없음 코드의 `ErrorType`" 테스트를 추가해 Red 확인(템플릿엔 이 코드를 쓰는 보안 테스트가 없음)
 - [x] `ErrorType`에 `UNAVAILABLE`(503)·`EXTERNAL_FAILURE`(502), `GlobalExceptionHandler`가 두 예외를 처리. `BusinessException`·`BusinessExceptionTest` 삭제, `GlobalExceptionHandlerTest` 갱신
   > 메모: 2026-12-06 `GlobalExceptionHandlerTest` 21개(컴파일 실패로 Red 확인) → 통과, 전체 59/59. 원본에 없던 5xx cause ERROR 로그·4xx cause 미기록 테스트 추가, 5xx 로그에서 cause를 빼는 변이로 실패함을 확인. Security 자동 구성 제외는 템플릿에 Security가 없어 뺌
-- [ ] 문서: CONVENTIONS 7절(컨텍스트 예외 규칙)·13절 예시, AGENTS 6절, ARCHITECTURE 3.1·6.1·8절
+- [x] 문서: CONVENTIONS 7절(컨텍스트 예외 규칙)·13절 예시, AGENTS 6절, ARCHITECTURE 3.1·6.1·8절
+  > 메모: 2026-12-06 CONVENTIONS 4절(실제 절 번호. 컨텍스트 예외 규칙과 `ProductException` 모양 예시 추가)·13절 예시, AGENTS 6절, ARCHITECTURE 3.1·6.1·8절, `ErrorCode.message()` Javadoc 갱신. `./gradlew check`·markdownlint 통과
 
 ## Phase 2. RestClient
 

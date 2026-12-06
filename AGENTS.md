@@ -134,7 +134,7 @@
 
 | 누가 | 하는 일 |
 |---|---|
-| Aggregate Root (`domain`) | 의도가 드러나는 메서드(`cancel()`, `ship()`, `changeName()`)로 자기 상태를 바꾸고, 그 전에 불변식·상태 전이 규칙을 검사해 어기면 `BusinessException`을 던진다 |
+| Aggregate Root (`domain`) | 의도가 드러나는 메서드(`cancel()`, `ship()`, `changeName()`)로 자기 상태를 바꾸고, 그 전에 불변식·상태 전이 규칙을 검사해 어기면 컨텍스트 예외(`XxxException`)를 던진다 |
 | Application Service (`application`) | `@Transactional` 경계 안에서 조회 → 도메인 메서드 호출. 변경은 dirty checking으로 반영되므로 `save()`는 새 Aggregate에만 부른다 |
 
 - public setter는 두지 않는다. Lombok `@Setter`는 `lombok.config`가, 손으로 쓴 `setXxx()`는 ArchUnit이 막는다. **[자동]**
@@ -152,4 +152,4 @@
 - `@Transactional`은 `application` 계층에만 붙인다.
 - `presentation`은 Entity를 그대로 반환하지 않고 Response DTO로 바꾼다. Controller는 Repository를 직접 호출하지 않는다.
 - 비즈니스 규칙은 `domain`에 둔다. `application`은 흐름 조율(조회 → 도메인 메서드 호출, 새 Aggregate면 저장)과 트랜잭션 경계만 맡는다.
-- 실패는 `BusinessException` + 컨텍스트의 `ErrorCode`로 던진다. HTTP 응답 변환은 `common.web.GlobalExceptionHandler`가 하므로 Controller에서 에러 응답을 직접 만들지 않는다.
+- 실패는 컨텍스트 예외(`XxxException`, `DomainException` 하위) + 그 컨텍스트의 `XxxErrorCode`로 던진다. 컨텍스트에 속하지 않는 실패(미인증·권한 없음 등)는 `CommonException`을 쓴다. HTTP 응답 변환은 `common.web.GlobalExceptionHandler`가 하므로 Controller에서 에러 응답을 직접 만들지 않는다.

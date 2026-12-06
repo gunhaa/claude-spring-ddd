@@ -69,15 +69,34 @@
 
 `errors`는 입력 검증 실패일 때만 들어간다.
 
-- 비즈니스 규칙 위반은 `BusinessException`에 컨텍스트의 `ErrorCode`를 담아 던진다.
+- 비즈니스 규칙 위반은 컨텍스트 예외에 그 컨텍스트의 `ErrorCode`를 담아 던진다. 컨텍스트 예외는 `common.error.DomainException`(abstract)을 상속하고 자기 `XxxErrorCode`만 받으므로, 다른 컨텍스트의 코드를 넣으면 컴파일 오류가 난다.
 
   ```java
-  throw new BusinessException(ProductErrorCode.PRODUCT_NOT_FOUND);
-  throw new BusinessException(ProductErrorCode.PRODUCT_NOT_FOUND, "상품 %d을 찾을 수 없습니다.".formatted(id));
+  throw new ProductException(ProductErrorCode.PRODUCT_NOT_FOUND);  // detail = ErrorCode 기본 메시지
+  throw new ProductException(ProductErrorCode.STOCK_API_ERROR, e);  // 외부 호출 실패처럼 원인 예외가 있을 때
   ```
 
+- 새 컨텍스트는 `domain` 패키지에 `XxxErrorCode`와 `XxxException`을 함께 둔다. `XxxException`은 `final`이고 생성자는 `(code)`와 `(code, cause)` 두 개뿐이다. 상황 구분은 예외 클래스가 아니라 `ErrorCode`가 맡는다.
+
+  ```java
+  public final class ProductException extends DomainException {
+
+      public ProductException(ProductErrorCode errorCode) {
+          super(errorCode);
+      }
+
+      public ProductException(ProductErrorCode errorCode, Throwable cause) {
+          super(errorCode, cause);
+      }
+  }
+  ```
+
+- 응답 `detail`은 항상 `ErrorCode.message()`다. 다른 문구가 필요하면 문자열을 넘기지 말고 `ErrorCode`를 추가한다.
+- cause는 응답에 나가지 않는다. `ErrorType`이 5xx(`INTERNAL`, `UNAVAILABLE`, `EXTERNAL_FAILURE`)면 스택 트레이스와 함께 ERROR 로그에 남고, 4xx면 `code`와 메시지만 WARN 로그에 남는다.
+- 특정 컨텍스트에 속하지 않는 실패(미인증, 권한 없음 등)는 `common.error.CommonException(CommonErrorCode)`로 던진다. `DomainException`과 별개다.
+
 - `ErrorCode`는 `ErrorType`(`INVALID_INPUT`, `NOT_FOUND`, `CONFLICT` 등)만 정하고 HTTP 상태 코드는 모른다. 변환은 `GlobalExceptionHandler`가 한다.
-- `detail`은 클라이언트에 그대로 노출된다. SQL, 스택 정보, 내부 ID 규칙 같은 내부 정보를 넣지 않는다.
+- `ErrorCode`의 메시지는 응답 `detail`로 클라이언트에 그대로 노출된다. SQL, 스택 정보, 내부 ID 규칙 같은 내부 정보를 넣지 않는다.
 - Controller·Service에서 `try-catch`로 에러 응답을 직접 만들지 않는다.
 - 클라이언트는 `code`로 분기하고, `detail`은 사람이 읽는 메시지로만 쓴다.
 
@@ -171,7 +190,7 @@ public class Order extends BaseTimeEntity {
 
     public void cancel() {
         if (status == OrderStatus.SHIPPED) {
-            throw new BusinessException(OrderErrorCode.ORDER_ALREADY_SHIPPED);
+            throw new OrderException(OrderErrorCode.ORDER_ALREADY_SHIPPED);
         }
         this.status = OrderStatus.CANCELED;
     }
@@ -188,7 +207,7 @@ public class OrderService {
     @Transactional
     public void cancel(Long orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new BusinessException(OrderErrorCode.ORDER_NOT_FOUND));
+                .orElseThrow(() -> new OrderException(OrderErrorCode.ORDER_NOT_FOUND));
         order.cancel(); // dirty checking으로 커밋 시 UPDATE. save() 불필요
     }
 }

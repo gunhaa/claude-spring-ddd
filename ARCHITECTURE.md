@@ -38,7 +38,7 @@ com.example.app
 └── common/                       # Shared Kernel (특정 컨텍스트에 속하지 않는 것만)
     ├── audit/                    # BaseTimeEntity(created_at·updated_at), BaseCreatedTimeEntity(created_at)
     ├── config/                   # ClockConfig(Clock 빈), JpaAuditingConfig(@EnableJpaAuditing)
-    ├── error/                    # ErrorType, ErrorCode, CommonErrorCode, BusinessException (순수 Java)
+    ├── error/                    # ErrorType, ErrorCode, CommonErrorCode, DomainException, CommonException (순수 Java)
     └── web/                      # GlobalExceptionHandler, TraceIdFilter, FieldViolation
 ```
 
@@ -86,7 +86,7 @@ RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 
 
 | 상황 | 상태 코드 | `code` |
 |---|---|---|
-| `BusinessException` | `ErrorType`으로 정함: `INVALID_INPUT` 400, `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` 409, `INTERNAL` 500. `detail`은 던질 때 준 메시지(없으면 `ErrorCode` 기본 메시지)를 5xx라도 그대로 노출 | `ErrorCode.code()` |
+| `DomainException`(컨텍스트 예외), `CommonException` | `ErrorType`으로 정함: `INVALID_INPUT` 400, `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `CONFLICT` 409, `INTERNAL` 500, `UNAVAILABLE` 503, `EXTERNAL_FAILURE` 502. `detail`은 `ErrorCode` 메시지를 5xx라도 그대로 노출(cause는 응답에 나가지 않고 5xx일 때만 로그에 남음) | `ErrorCode.code()` |
 | 입력 검증 실패 (`@Valid` 본문, 파라미터 제약) | 400 | `INVALID_INPUT` + `errors[]` |
 | Spring MVC 표준 예외 | Spring 기본값 | 400 `INVALID_INPUT`, 404 `RESOURCE_NOT_FOUND`, 5xx `INTERNAL_ERROR`, 그 외 HTTP 상태 이름 (예: `METHOD_NOT_ALLOWED`) |
 | 그 밖의 예외 | 500 | `INTERNAL_ERROR` (내부 메시지는 노출하지 않음) |
@@ -122,9 +122,9 @@ RFC 9457 Problem Details(`application/problem+json`)로 통일한다. 형식과 
 | 컨텍스트 로드, ECS 로그 형식, test 프로필 분리 | `AppApplicationTests` | Testcontainers |
 | `Clock` 시간대 설정 | `common.config.ClockConfigTest` | `ApplicationContextRunner`, Docker 불필요 |
 | 아키텍처 규칙 (ArchUnit) | `ArchitectureTest` | DDD 계층·컨텍스트 의존, 클래스 위치, 계층별 책임, 일반 코딩 규칙. 테스트 코드는 검사하지 않음 |
-| 에러 모델 단위 | `common.error.BusinessExceptionTest` | |
+| 에러 모델 단위 | `common.error.DomainExceptionTest`, `CommonExceptionTest` | 생성자별 메시지·cause 규칙(생성자는 code, code+cause 두 개), 상속 관계(`CommonException`은 `DomainException`이 아님), 생성자 접근 제한 |
 | JPA Auditing (JPA 슬라이스) | `common.audit.JpaAuditingTest` | Testcontainers, 고정 시계 사용 |
 | 테스트 전용 테이블 | `src/test/resources/db/migration/R__test_only_tables.sql` | 테스트 전용 Entity의 테이블. 테스트 클래스패스에서만 Flyway가 적용 (repeatable이라 `V{n}` 번호와 겹치지 않음) |
 | DB 테스트 지원 | `support.TestcontainersConfig` | MySQL 8.4 컨테이너 하나를 모든 테스트 컨텍스트가 공유 (`@ServiceConnection`, 컨텍스트가 닫혀도 멈추지 않음), 시간대는 `test.env`의 `APP_TIME_ZONE`, Docker 필요 |
 | 추적 ID 필터 단위 | `common.web.TraceIdFilterTest` | |
-| 에러 응답 (Web MVC 슬라이스) | `common.web.GlobalExceptionHandlerTest` | 테스트 전용 컨트롤러 사용 |
+| 에러 응답 (Web MVC 슬라이스) | `common.web.GlobalExceptionHandlerTest` | 테스트 전용 컨트롤러와 `DomainException` 하위 클래스 사용. 5xx는 cause를 ERROR 로그에 남기고 4xx는 남기지 않음 |
