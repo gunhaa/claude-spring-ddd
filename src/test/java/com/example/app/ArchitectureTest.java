@@ -98,6 +98,15 @@ class ArchitectureTest {
     // ===== Bounded Context =====
 
     @ArchTest
+    static final ArchRule WEB_COMMONS_ONLY_IN_PRESENTATION = noClasses()
+            .that()
+            .resideInAnyPackage(DOMAIN, APPLICATION, INFRASTRUCTURE)
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage(BASE + ".common.web..")
+            .as("common.web은 presentation과 같은 위치다. domain·application·infrastructure에서 쓰지 않는다");
+
+    @ArchTest
     static final ArchRule CONTEXTS_TALK_THROUGH_APPLICATION = classes()
             .should(dependOnOtherContextsOnlyThroughApplication())
             .as("다른 Bounded Context는 그 컨텍스트의 application 계층으로만 호출한다");

@@ -53,7 +53,7 @@ presentation ──→ application ──→ domain ←── infrastructure
 - 다른 Bounded Context는 상대의 `application` 계층을 통해서만 호출하고, 상대의 `domain`·`infrastructure`·`presentation`을 직접 쓰지 않는다. 참조는 ID로 한다.
 - `common.error`는 모든 계층이 쓸 수 있다(Spring 의존 없음). `common.web`은 presentation 계층과 같은 위치로 보고, domain·application에서 쓰지 않는다.
 - `domain`의 Entity는 `common.audit`의 상위 클래스를 상속할 수 있다. `common.config`는 domain·application에서 import하지 않는다.
-- 위 의존 규칙은 두 단계로 검사한다. Checkstyle `ImportControl`(`config/checkstyle/import-control.xml`)이 import 문을, ArchUnit(`ArchitectureTest`)이 바이트코드의 실제 의존성을 본다. ArchUnit은 FQN 사용, 컨텍스트 간 참조, Entity 반환, 클래스 위치(`@Entity`→domain, Controller→presentation, `@Service`→application, Spring Data Repository→infrastructure), `@Transactional` 위치, domain의 public setter 금지, Spring Data Repository가 `Repository<T, ID>`만 상속하는지(`JpaRepository`·`CrudRepository` 금지)까지 검사한다.
+- 위 의존 규칙은 두 단계로 검사한다. Checkstyle `ImportControl`(`config/checkstyle/import-control.xml`)이 import 문을, ArchUnit(`ArchitectureTest`)이 바이트코드의 실제 의존성을 본다. ArchUnit은 FQN 사용, 컨텍스트 간 참조, Entity 반환, 클래스 위치(`@Entity`→domain, Controller→presentation, `@Service`→application, Spring Data Repository→infrastructure), `@Transactional` 위치, domain의 public setter 금지, Spring Data Repository가 `Repository<T, ID>`만 상속하는지(`JpaRepository`·`CrudRepository` 금지), `common.web`을 presentation에서만 쓰는지까지 검사한다. import 없이 FQN으로 쓴 의존은 Checkstyle이 보지 못하고 ArchUnit만 잡는다.
 - 상태는 Aggregate Root의 도메인 메서드가 바꾸고, 트랜잭션 경계는 `application`의 `@Transactional`이 정한다. 단일 DB이므로 여러 Aggregate·컨텍스트에 걸친 변경도 한 트랜잭션으로 묶는다(Domain Event는 기본 구성이 아니다).
 
 ### 3.3 계층별 테스트

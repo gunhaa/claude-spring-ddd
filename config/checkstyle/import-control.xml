@@ -11,6 +11,7 @@
 <import-control pkg="com.example.app" strategyOnMismatch="allowed">
 
     <subpackage name="common">
+        <!-- common.web은 presentation과 같은 위치다. domain·application·infrastructure에서 import하지 않는다(아래 계층 규칙, ArchUnit WEB_COMMONS_ONLY_IN_PRESENTATION) -->
         <!-- 에러 모델은 모든 계층이 쓰므로 Spring·웹에 의존하지 않는다 -->
         <subpackage name="error">
             <disallow pkg="org.springframework"/>

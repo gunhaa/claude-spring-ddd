@@ -37,7 +37,8 @@
 
 - [x] `SPRING_DATA_REPOSITORIES_EXPOSE_ONLY_DOMAIN_METHODS` + CONVENTIONS의 Repository 규칙(`Repository<T, ID>` + domain 인터페이스, 메서드 이름은 Spring Data 규칙)
   > 메모: 2026-12-06 임시 `sample` fixture로 확인: 규칙 없을 때 `JpaRepository` 상속도 17/17 통과(빈틈) → 규칙 추가 후 이 규칙만 실패 → `Repository<T, ID>` + domain 인터페이스로 바꾸면 18/18 통과. fixture 삭제. CONVENTIONS 2절에 규칙과 `ProductRepository` 예시, ARCHITECTURE 3.2 ArchUnit 검사 목록 갱신
-- [ ] `WEB_COMMONS_ONLY_IN_PRESENTATION`
+- [x] `WEB_COMMONS_ONLY_IN_PRESENTATION`
+  > 메모: 2026-12-06 임시 fixture(application이 import 없이 FQN으로 `FieldViolation` 참조)는 규칙 전 ArchUnit 18/18·Checkstyle 위반 0으로 둘 다 놓침 → 규칙 추가 후 이 규칙만 실패 → presentation에서 쓰면 19/19 통과. fixture 삭제. 템플릿엔 `common.security`가 없어 `common.web`만 대상. import-control 주석, ARCHITECTURE 3.2 갱신
 
 ## Phase 4. DB 규칙
 
